@@ -37,7 +37,7 @@
 
             </a>
             <?php if ( sokkies_mini_header() ) : ?>
-            <a class="nav-terug" href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">
+            <a class="nav-terug" href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="11" viewBox="0 0 14 11" aria-hidden="true">
                 <path d="M13 5.5H1M5.5 1 1 5.5 5.5 10" fill="none" stroke="#28121b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>

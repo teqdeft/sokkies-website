@@ -61,8 +61,14 @@ if ( '' === $titel && '' === $tekst_1 && '' === $tussen && '' === $tekst_2 ) {
       </div>
       <?php endif; ?>
       <?php if ( $inklappen || $link_url ) : ?>
-      <a href="<?php echo $inklappen ? '#' : esc_url( $link_url ); ?>" class="brand-intro-link<?php echo $inklappen ? ' brand-intro-toggle' : ''; ?>"<?php echo $inklappen ? ' data-brand-toggle aria-expanded="false" data-label-dicht="' . esc_attr( $link_label ) . '" data-label-open="' . esc_attr( $label_open ) . '"' : ''; ?>>
-        <?php if ( $inklappen ) : ?><span data-brand-label><?php echo esc_html( $link_label ); ?></span><?php else : ?><?php echo esc_html( $link_label ); ?><?php endif; ?>
+      <a href="<?php echo $inklappen ? '#' : esc_url( $link_url ); ?>" class="brand-intro-link<?php echo $inklappen ? ' brand-intro-toggle' : ''; ?>"<?php echo $inklappen ? ' data-brand-toggle aria-expanded="false"' : ''; ?>>
+        <?php if ( $inklappen ) :
+          /* BEIDE labels staan als TEKST in de pagina, met de uitgeklapte
+             verborgen. TranslatePress vertaalt tekst wel en een
+             data-attribuut niet: stonden de labels in data-label-dicht en
+             data-label-open, dan sprong de knop na het klikken terug naar het
+             Nederlands - gemeld op de Duitse site. Zelfde oplossing als de
+             verborgen span bij het i-tje op het offerteformulier. */ ?><span data-brand-label><?php echo esc_html( $link_label ); ?></span><span data-brand-label-open hidden><?php echo esc_html( $label_open ); ?></span><?php else : ?><?php echo esc_html( $link_label ); ?><?php endif; ?>
         <svg xmlns="http://www.w3.org/2000/svg" width="9.39" height="12.199" viewBox="0 0 9.39 12.199">               <g id="Group_491" data-name="Group 491" transform="translate(-653.793 -7826)">                 <path id="Path_3671" data-name="Path 3671" d="M1216,541.6c.392.226,4,4,4,4l-4,4" transform="translate(1204.102 6617.5) rotate(90)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>                 <path id="Path_3670" data-name="Path 3670" d="M1289.087,547h11" transform="translate(1205.497 6537.413) rotate(90)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>               </g>             </svg>
       </a>
       <?php endif; ?>

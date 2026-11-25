@@ -42,7 +42,7 @@ if ( $story ) {
              </svg>
            </a>
            <span>&nbsp;&bull;&nbsp;</span>
-           <a href="<?php echo esc_url( home_url( '/reviews-en-cases/' ) ); ?>">Reviews en cases</a>
+           <a href="<?php echo esc_url( sokkies_url( '/reviews-en-cases/' ) ); ?>">Reviews en cases</a>
            <span>&nbsp;&bull;&nbsp;</span>
            <span><?php the_title(); ?></span>
          </nav>
@@ -227,7 +227,7 @@ if ( $story ) {
         <div class="container">
           <h2>Klaar om jouw eigen <br>sokken te ontwerpen?</h2>
           <p>Binnen 24 uur digitaal ontwerp in je inbox</p>
-          <a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
+          <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
         </div>
       </div>
     </section>
@@ -237,5 +237,5 @@ if ( $story ) {
 <?php /* Balk staat BUITEN <main> zodat hij een broer van <footer> is: de
    clearance-regel .conf-sticky ~ footer (responsive.css) matcht anders niet,
    waardoor de onderste footerregel achter de balk valt. 2026-10-01. */ ?>
-<div class="conf-sticky"><a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a></div>
+<div class="conf-sticky"><a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a></div>
 <?php get_footer(); ?>

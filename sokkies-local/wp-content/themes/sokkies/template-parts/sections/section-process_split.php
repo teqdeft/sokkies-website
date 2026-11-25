@@ -22,7 +22,7 @@ if ( $rijen ) {
 	} ) );
 }
 $knop   = get_sub_field( 'knop' );
-$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : home_url( '/offerte/' );
+$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : sokkies_url( '/offerte/' );
 $knop_label = sokkies_cta_tekst( $knop['title'] ?? '', $knop['url'] ?? '' );
 $fotos  = get_sub_field( 'collage' );
 
@@ -52,7 +52,7 @@ if ( $is_land ) {
 
 $land_kop        = get_sub_field( 'land_kop' ) ?: 'Klaar voor je ontwerp?';
 $land_knop       = get_sub_field( 'land_knop' );
-$land_knop_url   = ! empty( $land_knop['url'] ) ? $land_knop['url'] : home_url( '/offerte/' );
+$land_knop_url   = ! empty( $land_knop['url'] ) ? $land_knop['url'] : sokkies_url( '/offerte/' );
 /* Deze knop liep BEWUST om sokkies_cta_tekst() heen, zodat de landingspagina
    het ontwerp letterlijk kon volgen ("Vraag gratis proefdesign aan"). Die
    uitzondering is vervallen: de afgesproken term is site-breed "ontwerp", en

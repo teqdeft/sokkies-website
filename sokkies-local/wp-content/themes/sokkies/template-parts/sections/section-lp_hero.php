@@ -26,7 +26,7 @@ $rating = get_sub_field( 'rating' );
 if ( null === $rating ) { $rating = true; }
 $stijl  = get_sub_field( 'stijl' ) ?: 'coral';
 
-$knop_url = ! empty( $knop['url'] ) ? $knop['url'] : home_url( '/offerte/' );
+$knop_url = ! empty( $knop['url'] ) ? $knop['url'] : sokkies_url( '/offerte/' );
 /* De knoptekst uit het ontwerp ("Gratis ontwerp binnen 24 uur") staat in de
    opruimlijst van sokkies_cta_tekst() en zou daar naar het sitebrede label
    worden omgezet. Op de landingspagina wint de tekst zoals getypt in het

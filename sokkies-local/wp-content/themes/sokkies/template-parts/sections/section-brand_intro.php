@@ -43,7 +43,7 @@ get_template_part( 'template-parts/sections/deel', 'brand-intro', array(
 	'tekst_2'       => get_sub_field( 'tekst_2' ),
 	/* De layout had als terugval /over-ons/; dat blijft zo, anders zou de
 	   link op de bestaande pagina's zomaar verdwijnen. */
-	'link'          => get_sub_field( 'link' ) ?: array( 'url' => home_url( '/over-ons/' ) ),
+	'link'          => get_sub_field( 'link' ) ?: array( 'url' => sokkies_url( '/over-ons/' ) ),
 	'inklappen'     => (bool) get_sub_field( 'inklappen' ),
 	'inklap_hoogte' => (int) get_sub_field( 'inklap_hoogte' ),
 	'label_open'    => get_sub_field( 'label_open' ),

@@ -6,7 +6,7 @@
  */
 $titel = $args['titel'] ?: 'Door onze klanten ontworpen';
 $link  = $args['link'];
-$link_url   = ! empty( $link['url'] ) ? $link['url'] : home_url( '/reviews-en-cases/' );
+$link_url   = ! empty( $link['url'] ) ? $link['url'] : sokkies_url( '/reviews-en-cases/' );
 $link_label = ! empty( $link['title'] ) ? $link['title'] : 'Bekijk volledige gallery';
 $fotos = $args['fotos'];
 

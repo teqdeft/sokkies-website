@@ -456,7 +456,7 @@ function sokkies_configurator_blok( $klasse = '' ) {
 	           de opmaak in configurator.css zijn ongemoeid. Terugzetten is dus
 	           deze ene regel markup. */
 	        ?>
-	        <a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="btn btn-primary" data-sokkies-offerte><?php echo esc_html( $t['knopOfferte'] ); ?></a>
+	        <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="btn btn-primary" data-sokkies-offerte><?php echo esc_html( $t['knopOfferte'] ); ?></a>
 	      </div>
 	    </div>
 	  </div>

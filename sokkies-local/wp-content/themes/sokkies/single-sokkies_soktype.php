@@ -87,7 +87,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
              </svg>
            </a>
            <span>&nbsp;&bull;&nbsp;</span>
-           <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
+           <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
            <span>&nbsp;&bull;&nbsp;</span>
            <span><?php the_title(); ?></span>
          </nav>
@@ -162,7 +162,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
                <span class="prod-rating-stars">
                   <svg xmlns="http://www.w3.org/2000/svg" width="71.126" height="12" viewBox="0 0 71.126 12">                     <g id="Group_244" data-name="Group 244" transform="translate(-829 -444)">                       <g id="star" transform="translate(887.501 444)">                         <path id="Path_172" data-name="Path 172" d="M199.009,211l-1.78,4.185-4.532.393,3.445,2.983L195.1,223l3.908-2.357L202.917,223l-1.04-4.439,3.446-2.983-4.533-.393Z" transform="translate(-192.697 -211)" fill="#1dd665"/>                       </g>                       <g id="star-2" data-name="star" transform="translate(872.876 444)">                         <path id="Path_172-2" data-name="Path 172" d="M199.009,211l-1.78,4.185-4.532.393,3.445,2.983L195.1,223l3.908-2.357L202.917,223l-1.04-4.439,3.446-2.983-4.533-.393Z" transform="translate(-192.697 -211)" fill="#1dd665"/>                       </g>                       <g id="star-3" data-name="star" transform="translate(858.25 444)">                         <path id="Path_172-3" data-name="Path 172" d="M199.009,211l-1.78,4.185-4.532.393,3.445,2.983L195.1,223l3.908-2.357L202.917,223l-1.04-4.439,3.446-2.983-4.533-.393Z" transform="translate(-192.697 -211)" fill="#1dd665"/>                       </g>                       <g id="star-4" data-name="star" transform="translate(843.625 444)">                         <path id="Path_172-4" data-name="Path 172" d="M199.009,211l-1.78,4.185-4.532.393,3.445,2.983L195.1,223l3.908-2.357L202.917,223l-1.04-4.439,3.446-2.983-4.533-.393Z" transform="translate(-192.697 -211)" fill="#1dd665"/>                       </g>                       <g id="star-5" data-name="star" transform="translate(829 444)">                         <path id="Path_172-5" data-name="Path 172" d="M199.009,211l-1.78,4.185-4.532.393,3.445,2.983L195.1,223l3.908-2.357L202.917,223l-1.04-4.439,3.446-2.983-4.533-.393Z" transform="translate(-192.697 -211)" fill="#1dd665"/>                       </g>                     </g>                   </svg>
                 </span>
-               <a href="<?php echo esc_url( home_url( '/reviews-en-cases/' ) ); ?>">uit <?php echo esc_html( sokkies_optie( 'review_aantal', '450+' ) ); ?> reviews</a>
+               <a href="<?php echo esc_url( sokkies_url( '/reviews-en-cases/' ) ); ?>">uit <?php echo esc_html( sokkies_optie( 'review_aantal', '450+' ) ); ?> reviews</a>
              </div>
 
              <?php if ( $staffel ) : $laatste = count( $staffel ) - 1; ?>
@@ -383,7 +383,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
       <div class="container">
         <div class="cards-suggestion-head">
           <h2 data-aos="fade-up">Bekijk ook deze</h2>
-          <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>" class="cta-light">Bekijk alle sokken</a>
+          <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>" class="cta-light">Bekijk alle sokken</a>
         </div>
         <div class="swiper cards-suggestion-swiper">
           <div class="swiper-wrapper">
@@ -482,7 +482,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
             <img src="<?php echo esc_url( $design_foto ? $design_foto['url'] : $assets . 'configurator-demo-pdp.png' ); ?>" alt="Sok preview">
             <?php endif; ?>
           </div>
-          <a href="<?php echo esc_url( ! empty( $design_knop['url'] ) ? $design_knop['url'] : home_url( '/configurator/' ) ); ?>" class="conf-preview-button"><?php echo esc_html( ! empty( $design_knop['title'] ) ? $design_knop['title'] : 'Zelf ontwerpen' ); ?></a>
+          <a href="<?php echo esc_url( ! empty( $design_knop['url'] ) ? $design_knop['url'] : sokkies_url( '/configurator/' ) ); ?>" class="conf-preview-button"><?php echo esc_html( ! empty( $design_knop['title'] ) ? $design_knop['title'] : 'Zelf ontwerpen' ); ?></a>
         </div>
       </div>
     </section>
@@ -644,7 +644,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
       'tekst_2'      => $merk_tekst_2,
       /* Stond op "#" en ging dus nergens heen; het merkverhaal elders op de
          site linkt naar Over ons, dus dat is hier ook de bestemming. */
-      'link'         => $merk_link ?: array( 'url' => home_url( '/over-ons/' ) ),
+      'link'         => $merk_link ?: array( 'url' => sokkies_url( '/over-ons/' ) ),
       'inklappen'    => (bool) get_field( 'merk_inklappen' ),
     ) );
     ?>
@@ -671,8 +671,8 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
         <div class="faq-grid">
           <div class="faq-left">
             <h2>Vragen over <br><?php echo esc_html( mb_strtolower( get_the_title() ) ); ?> bedrukken.</h2>
-            <p>De meeste vragen staan hier of op de <a href="<?php echo esc_url( home_url( '/veelgestelde-vragen/' ) ); ?>">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p>
-            <p>Staat je vraag er niet tussen? Neem <a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">contact</a> op, dan kijken we mee.</p>
+            <p>De meeste vragen staan hier of op de <a href="<?php echo esc_url( sokkies_url( '/veelgestelde-vragen/' ) ); ?>">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p>
+            <p>Staat je vraag er niet tussen? Neem <a href="<?php echo esc_url( sokkies_url( '/contact/' ) ); ?>">contact</a> op, dan kijken we mee.</p>
           </div>
 
           <div class="faq-right">
@@ -691,7 +691,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
               </div>
             </div>
             <?php endforeach; ?>
-            <a href="<?php echo esc_url( home_url( '/veelgestelde-vragen/' ) ); ?>" class="faq-more">
+            <a href="<?php echo esc_url( sokkies_url( '/veelgestelde-vragen/' ) ); ?>" class="faq-more">
               <svg xmlns="http://www.w3.org/2000/svg" width="12.199" height="9.39" viewBox="0 0 12.199 9.39">             <g transform="translate(0.5 0.683)">               <path d="M1289.087,543v4h11" transform="translate(-1289.087 -542.997)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>               <path d="M1216,541.6c.392.226,4,4,4,4l-4,4" transform="translate(-1209 -541.602)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>             </g>           </svg>
               Bekijk alle vragen
             </a>
@@ -708,7 +708,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
         <div class="container">
           <h2 data-aos="fade-up">Klaar om jouw eigen <br>sokken te ontwerpen?</h2>
           <p>Binnen 24 uur digitaal ontwerp in je inbox</p>
-          <a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
+          <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
         </div>
       </div>
     </section>

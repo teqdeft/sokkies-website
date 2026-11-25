@@ -118,10 +118,10 @@ $typenaam = function ( $post_type ) {
         <div class="zr-leeg">
           <p>Probeer een ander woord, of ga direct naar:</p>
           <div class="zr-suggesties">
-            <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
-            <a href="<?php echo esc_url( home_url( '/werkwijze/' ) ); ?>">Werkwijze</a>
-            <a href="<?php echo esc_url( home_url( '/veelgestelde-vragen/' ) ); ?>">Veelgestelde vragen</a>
-            <a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact</a>
+            <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
+            <a href="<?php echo esc_url( sokkies_url( '/werkwijze/' ) ); ?>">Werkwijze</a>
+            <a href="<?php echo esc_url( sokkies_url( '/veelgestelde-vragen/' ) ); ?>">Veelgestelde vragen</a>
+            <a href="<?php echo esc_url( sokkies_url( '/contact/' ) ); ?>">Contact</a>
           </div>
         </div>
       <?php endif; ?>

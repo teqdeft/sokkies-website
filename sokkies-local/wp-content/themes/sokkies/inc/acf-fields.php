@@ -320,7 +320,7 @@ add_action( 'acf/init', function () {
 								'toolbar'       => 'basic',
 								'media_upload'  => 0,
 								'instructions'  => 'De tekst links naast de vragen; links naar andere pagina\'s mogen.',
-								'default_value' => '<p>De meeste vragen staan hier of op de <a href="' . home_url( '/veelgestelde-vragen/' ) . '">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p><p>Staat je vraag er niet tussen? Neem <a href="' . home_url( '/contact/' ) . '">contact</a> op, dan kijken we mee.</p>',
+								'default_value' => '<p>De meeste vragen staan hier of op de <a href="' . sokkies_url( '/veelgestelde-vragen/' ) . '">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p><p>Staat je vraag er niet tussen? Neem <a href="' . sokkies_url( '/contact/' ) . '">contact</a> op, dan kijken we mee.</p>',
 							),
 							array(
 								'key'           => 'field_faq_stijl',

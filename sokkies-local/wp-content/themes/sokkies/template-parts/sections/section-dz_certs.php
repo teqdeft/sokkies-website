@@ -77,8 +77,11 @@ if ( ! $rijen ) { $rijen = $standaard; }
               <img class="dz-cert-logo" src="<?php echo esc_url( $rij['keurmerk']['url'] ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $keur_alt ) ); ?>" loading="lazy">
               <?php endif; ?>
             </div>
-            <a href="#" class="brand-intro-link brand-intro-toggle dz-pane-toggle" data-brand-toggle aria-expanded="false" data-label-dicht="Lees meer" data-label-open="Lees minder">
-              <span data-brand-label>Lees meer</span>
+            <?php /* Beide labels als TEKST, de uitgeklapte verborgen - zie
+                 deel-brand-intro.php: TranslatePress vertaalt geen
+                 data-attributen. */ ?>
+            <a href="#" class="brand-intro-link brand-intro-toggle dz-pane-toggle" data-brand-toggle aria-expanded="false">
+              <span data-brand-label>Lees meer</span><span data-brand-label-open hidden>Lees minder</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="9.39" height="12.199" viewBox="0 0 9.39 12.199" aria-hidden="true"><g transform="translate(-653.793 -7826)"><path d="M1216,541.6c.392.226,4,4,4,4l-4,4" transform="translate(1204.102 6617.5) rotate(90)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1"/><path d="M1289.087,547h11" transform="translate(1205.497 6537.413) rotate(90)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1"/></g></svg>
             </a>
           </div>

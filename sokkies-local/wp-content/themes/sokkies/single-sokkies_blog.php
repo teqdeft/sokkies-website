@@ -26,7 +26,7 @@ $termen = wp_get_post_terms( $blog_id, 'sokkies_blog_cat' );
 if ( is_wp_error( $termen ) ) { $termen = array(); }
 
 $overzicht = get_page_by_path( 'blogs' );
-$overzicht_url = $overzicht ? get_permalink( $overzicht->ID ) : home_url( '/blogs/' );
+$overzicht_url = $overzicht ? get_permalink( $overzicht->ID ) : sokkies_url( '/blogs/' );
 
 // Drie andere blogs, nieuwste eerst.
 $andere = get_posts( array(
@@ -167,7 +167,7 @@ $andere = get_posts( array(
           <?php if ( $slot_tekst ) : ?>
           <p><?php echo sokkies_tekst_regels( $slot_tekst ); ?></p>
           <?php endif; ?>
-          <a href="<?php echo esc_url( ! empty( $slot_knop['url'] ) ? $slot_knop['url'] : home_url( '/contact/' ) ); ?>" class="cta-light"<?php echo ( ! empty( $slot_knop['target'] ) ) ? ' target="' . esc_attr( $slot_knop['target'] ) . '" rel="noopener"' : ''; ?>>
+          <a href="<?php echo esc_url( ! empty( $slot_knop['url'] ) ? $slot_knop['url'] : sokkies_url( '/contact/' ) ); ?>" class="cta-light"<?php echo ( ! empty( $slot_knop['target'] ) ) ? ' target="' . esc_attr( $slot_knop['target'] ) . '" rel="noopener"' : ''; ?>>
             <?php echo esc_html( ! empty( $slot_knop['title'] ) ? $slot_knop['title'] : 'Neem contact op' ); ?>
           </a>
         </div>
@@ -216,12 +216,12 @@ $andere = get_posts( array(
       <div class="container">
         <h2>Klaar om jouw eigen <br>sokken te ontwerpen?</h2>
         <p>Binnen 24 uur digitaal ontwerp in je inbox</p>
-        <a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
+        <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
       </div>
     </div>
   </section>
 
-<div class="conf-sticky"><a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a></div>
+<div class="conf-sticky"><a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a></div>
 
 </main>
 

@@ -6,7 +6,7 @@
 $titel      = get_sub_field( 'titel' ) ?: 'Bekijk ook deze';
 $type_ids   = get_sub_field( 'soktypes' );
 $knop       = get_sub_field( 'knop' );
-$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : home_url( '/collectie/' );
+$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : sokkies_url( '/collectie/' );
 $knop_label = ! empty( $knop['title'] ) ? $knop['title'] : 'Bekijk alle sokken';
 if ( ! $type_ids ) {
 	/* Alleen de automatische terugval filtert actieproducten weg; een zelf

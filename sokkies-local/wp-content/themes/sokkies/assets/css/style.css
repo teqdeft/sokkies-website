@@ -9838,6 +9838,13 @@ main.contact{
   .brand-intro-toggle[aria-expanded="true"] svg{
     transform:rotate(180deg);
   }
+  /* Het label van de uitgeklapte stand staat al in de pagina (zodat
+     TranslatePress het kan vertalen) en wordt met [hidden] verborgen.
+     Expliciet, want de UA-regel [hidden]{display:none} heeft de laagste
+     specificiteit en sneuvelt bij de eerste display-regel op een span. */
+  .brand-intro-link [hidden]{
+    display:none;
+  }
   @media (prefers-reduced-motion: reduce){
     .brand-collapse,.brand-intro-toggle svg{transition:none;}
   }

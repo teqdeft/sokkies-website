@@ -137,7 +137,7 @@ $pijl = '<svg xmlns="http://www.w3.org/2000/svg" width="12.199" height="9.39" vi
 	            // Eigen kaart uit het CMS of een van de standaardkaarten.
 	            $link = rgar( $kaart, 'link' );
 	            $url  = is_array( $link ) ? rgar( $link, 'url' ) : '';
-	            if ( ! $url ) { $url = home_url( rgar( $kaart, 'pad', '/' ) ); }
+	            if ( ! $url ) { $url = sokkies_url( rgar( $kaart, 'pad', '/' ) ); }
 	            $foto = rgar( $kaart, 'foto' );
 	            $src  = is_array( $foto ) ? rgar( $foto, 'url' ) : '';
 	            if ( ! $src ) { $src = $assets_uri . 'media/' . rgar( $kaart, 'bestand' ); }

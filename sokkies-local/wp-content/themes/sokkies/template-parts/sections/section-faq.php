@@ -13,7 +13,7 @@ $link_alle   = get_sub_field( 'link_alle_vragen' );
 $link_alle   = ( null === $link_alle ) ? true : (bool) $link_alle;
 
 if ( ! $intro ) {
-	$intro = '<p>De meeste vragen staan hier of op de <a href="' . esc_url( home_url( '/veelgestelde-vragen/' ) ) . '">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p><p>Staat je vraag er niet tussen? Neem <a href="' . esc_url( home_url( '/contact/' ) ) . '">contact</a> op, dan kijken we mee.</p>';
+	$intro = '<p>De meeste vragen staan hier of op de <a href="' . esc_url( sokkies_url( '/veelgestelde-vragen/' ) ) . '">FAQ-pagina</a>. Mist er nog iets, laat het weten. Duidelijkheid is schaars, dus we doen ons best.</p><p>Staat je vraag er niet tussen? Neem <a href="' . esc_url( sokkies_url( '/contact/' ) ) . '">contact</a> op, dan kijken we mee.</p>';
 }
 $bron      = get_sub_field( 'bron' ) ?: 'kies';
 $categorie = get_sub_field( 'categorie' );
@@ -55,7 +55,7 @@ if ( ! $vraag_ids ) {
         </div>
         <?php endforeach; ?>
         <?php if ( $link_alle ) : ?>
-        <a href="<?php echo esc_url( home_url( '/veelgestelde-vragen/' ) ); ?>" class="<?php echo ( 'licht' === $stijl ) ? 'faq-all' : 'faq-more'; ?>">
+        <a href="<?php echo esc_url( sokkies_url( '/veelgestelde-vragen/' ) ); ?>" class="<?php echo ( 'licht' === $stijl ) ? 'faq-all' : 'faq-more'; ?>">
           <svg xmlns="http://www.w3.org/2000/svg" width="12.199" height="9.39" viewBox="0 0 12.199 9.39">
             <g transform="translate(0.5 0.683)">
               <path d="M1289.087,543v4h11" transform="translate(-1289.087 -542.997)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>

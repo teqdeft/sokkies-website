@@ -1700,9 +1700,13 @@
       if (!knop) { return; }
 
       var basis       = parseInt(vak.style.maxHeight, 10) || 340;
+      /* Beide labels staan als TEKST in de knop, de uitgeklapte verborgen.
+         Daarom wisselen we hieronder zichtbaarheid in plaats van
+         textContent te schrijven: de tekst die hier staat is al door
+         TranslatePress in de juiste taal gezet, een string uit dit
+         bestand (of uit een data-attribuut) zou altijd Nederlands zijn. */
       var labelEl     = knop.querySelector('[data-brand-label]');
-      var labelDicht  = knop.getAttribute('data-label-dicht') || 'Lees meer';
-      var labelOpen   = knop.getAttribute('data-label-open')  || 'Lees minder';
+      var labelOpenEl = knop.querySelector('[data-brand-label-open]');
       var open        = false;
       var dicht       = basis;
 
@@ -1736,7 +1740,10 @@
         open = nieuw;
         knop.setAttribute('aria-expanded', String(open));
         vak.classList.toggle('is-collapsed', !open);
-        if (labelEl) { labelEl.textContent = open ? labelOpen : labelDicht; }
+        if (labelEl && labelOpenEl) {
+          labelEl.hidden     = open;
+          labelOpenEl.hidden = !open;
+        }
 
         if (open) {
           vak.style.maxHeight = vak.scrollHeight + 'px';

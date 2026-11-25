@@ -7537,3 +7537,98 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   ongeveer vijftien seconden, en hangt het ontwerp aan het offerteformulier.
   Deze wijziging haalt dus de VOORVERTONING weg, niet de PDF. Moet de hele
   PDF-stap eruit, dan is dat een andere wijziging.
+
+  NEDERLANDSE SLUGS IN DE ANDERSTALIGE LINKS (2026-11-25, melding Rick met
+  een lijst van zes links op de Duitse site, o.a. /de/collectie/ in plaats van
+  /de/sammlung/). Zijn diagnose klopte precies: die links dragen /de/ al
+  VOORDAT TranslatePress ze ziet, en bij de links die wel goed gaan staat er
+  /collectie/ in de bron.
+  OORZAAK: home_url() loopt door de filter 'home_url' van TranslatePress
+  (class-translate-press.php r499) en krijgt daar het voorvoegsel van de
+  HUIDIGE taal bij. home_url( '/collectie/' ) geeft op een Duitse pagina dus
+  .../de/collectie/: voorvoegsel goed, SLUG niet. En omdat die link al een
+  taalvoorvoegsel draagt, laat de vertaalronde over de pagina hem met rust.
+  De adressen die WEL kloppen komen uit de ACF-linkvelden; daar staat de kale
+  Nederlandse URL in de database en daar maakt TranslatePress zelf
+  /de/sammlung/ van.
+  HET WAREN ER GEEN ZES MAAR 69, in 27 bestanden - de zes uit de melding zijn
+  de links die op de bezochte pagina's staan. Vooraf geteld met
+  `grep -r "home_url( '/[a-z]"`; de andere 63 (404.php, zoekpagina,
+  blog/case/soktype-templates, bijna elke sectie-partial als terugval voor een
+  leeg ACF-linkveld) hebben exact hetzelfde euvel.
+  HET SPEELT OOK OP /en/ EN /fr/, en niet op /nl/ en /be/ - daar IS de
+  Nederlandse slug de goede, dus het valt er niet op. Gemeten voor de fix:
+  /en/collectie/, /fr/collectie/, /de/collectie/ (allemaal 301 naar de juiste
+  pagina, dus werkend maar via een omweg).
+  FIX: sokkies_url( $pad ) in functions.php bouwt het adres op uit
+  get_option( 'home' ) - dat is de kale waarde, want TranslatePress filtert
+  alleen 'home_url' en niet 'option_home'. Het is dezelfde waarde die
+  TranslatePress zelf intern gebruikt (get_abs_home(), class-url-converter.php
+  r708); vandaar bewust GEEN set_url_scheme() eroverheen, want afwijken van die
+  waarde is precies wat je hier niet wilt. Alle 69 plekken om; home_url()
+  blijft staan waar het hoort: home_url( '/' ) (17x, daar valt geen slug te
+  vertalen), de vergelijking met de huidige pagina in sokkies_hoofdmenu() en
+  het pad-parsen in formulier-talen.php.
+  DIT PATROON STOND AL TWEE KEER IN DE CODE, bij de Impressum-footerlink en in
+  sokkies_site_basis() (inc/oude-urls.php) - daar was het per geval opgelost.
+  Nu is het een helper met de uitleg erbij, zodat de volgende hardgecodeerde
+  link het goed doet.
+  GEVERIFIEERD in alle vijf de talen, de zes gemelde elementen:
+    nl  /nl/collectie/   /nl/offerte/  /nl/reviews-en-cases/ ...
+    en  /en/collection/  /en/quote/    /en/reviews-and-cases/
+        /en/frequently-asked-questions/  /en/configuration-tool/  /en/contact/
+    de  /de/sammlung/    /de/angebot/  /de/rezensionen-und-fallbeispiele/
+        /de/haufig-gestellte-fragen/     /de/konfigurator/        /de/kontakt/
+    fr  /fr/collection/  /fr/votre-devis/  /fr/avis-et-temoignages/
+        /fr/foire-aux-questions/         /fr/configureur/         /fr/contact/
+    be  ongewijzigd (Nederlandse slugs)
+  Alle interne links op de Duitse homepage dragen nu een Duitse slug (0 over).
+  22 routes nagelopen, debug.log zonder een enkele themaregel (wat erin staat
+  is de bekende PHP 8.4-deprecation van litespeed-cache).
+  LET OP BIJ HET NAMETEN: /nl/sample-request/ en /nl/bedankt/ geven 404, maar
+  dat is geen regressie - die pagina's heten sinds de slugrondes
+  /nl/aanvraag-voor-een-monster/ en /nl/contact/bedankt-offerte/ (de drie
+  bedankpagina's zijn kinderen van Contact).
+
+  "LEES MEER" BLEEF NEDERLANDS NA HET KLIKKEN (2026-11-25, tweede punt uit
+  dezelfde melding, met een schermafbeelding van de Duitse pagina waarop
+  "Lees minder" staat).
+  De knoptekst stond in data-label-dicht en data-label-open. TranslatePress
+  vertaalt tekst wel en een data-attribuut niet, dus bij het laden stond er
+  keurig "Mehr lesen" (dat is een tekstnode) en schreef het script er na de
+  klik "Lees minder" overheen. Zelfde klasse fout als eerder bij het i-tje op
+  het offerteformulier, en dezelfde oplossing.
+  FIX: BEIDE labels staan nu als TEKST in de knop, de uitgeklapte met het
+  hidden-attribuut; de JS wisselt zichtbaarheid in plaats van textContent te
+  schrijven. Geldt voor het merkverhaal (deel-brand-intro.php) en voor de
+  certificaten-tabs op /duurzaamheid/ (section-dz_certs.php), die hetzelfde
+  blok hergebruiken. De data-label-attributen zijn weg - ze zouden dood zijn
+  en de volgende lezer op het verkeerde been zetten.
+  CSS: .brand-intro-link [hidden]{display:none} expliciet erbij. De UA-regel
+  heeft de laagste specificiteit en sneuvelt bij de eerste display-regel op
+  een span; die staat er vandaag niet, maar dat is precies hoe de pdp-calc
+  eerder omviel.
+  WAT ER GEBEURT MET EEN GECACHETE OUDE custom.js (reëel risico: LiteSpeed
+  noemt de gecombineerde JS naar de SET bronbestanden, niet naar de inhoud -
+  zie de notitie van 2026-11-18): de oude JS vindt het open-label niet,
+  verbergt het dus nooit, en de knop houdt "Mehr lesen" in beide standen. In
+  de JUISTE TAAL dus, alleen de verkeerde stand - beter dan de bug die we
+  wegnemen, en het heelt zichzelf bij de volgende load.
+  VERTALINGEN WAREN ER AL: "Lees meer" en "Lees minder" staan allebei in de
+  woordenboeken (en "Read more/less", de "Mehr lesen/Weniger lesen", fr
+  "En savoir plus/Lire moins"). nl_BE staat bewust op leeg/status 0 - dan
+  toont TranslatePress het Nederlandse origineel, wat daar het juiste is.
+  GEMETEN in de browser, Duitse homepage: 1440 ingeklapt 303px -> uitgeklapt
+  615px -> weer 303px, label "Mehr lesen" <-> "Weniger lesen", aria-expanded
+  volgt, 0 h-scroll, 0 console-fouten; 390 idem (340 -> 1122 -> 340, innerWidth
+  == clientWidth == 390). Certificaten-tabs op /de/nachhaltigkeit/: alle vijf
+  de knoppen dragen de Duitse labels, en het uitklappen zelf getest op tab 5
+  (87 -> 314 -> 87).
+  TESTVALKUIL, NIEUW: de tabs worden pas gekoppeld zodra de tab voor het eerst
+  opengaat, via een MutationObserver - en die callback is een MICROTASK. Open
+  je de tab en klik je in HETZELFDE script op de knop, dan is er nog niets
+  gebonden en lijkt de knop kapot. Splits dat over twee aanroepen.
+  LOKAAL NIET TE BEOORDELEN: de certificaattabs bevatten hier maar 88 tot
+  314px tekst, allemaal onder de drempel, dus geen enkele tab toont de knop
+  uit zichzelf. Op live is de GOTS-tab 2344px. De test hierboven is daarom met
+  een tijdelijk verlaagde inklaphoogte gedaan.

@@ -12,7 +12,7 @@ if ( $rijen ) {
 	} ) );
 }
 $knop   = get_sub_field( 'knop' );
-$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : home_url( '/offerte/' );
+$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : sokkies_url( '/offerte/' );
 $knop_label = sokkies_cta_tekst( $knop['title'] ?? '', $knop['url'] ?? '' );
 
 $standaard = array(

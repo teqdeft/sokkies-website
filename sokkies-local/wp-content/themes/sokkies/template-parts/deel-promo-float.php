@@ -8,7 +8,7 @@ $foto  = sokkies_optie( 'promo_foto', null );
 $titel = sokkies_optie( 'promo_titel', 'Bekijk onze kerstcollectie' );
 $tekst = sokkies_optie( 'promo_tekst', 'Bestel op tijd voor de feestdagen.' );
 $link  = sokkies_optie( 'promo_link', null );
-$link_url   = ! empty( $link['url'] ) ? $link['url'] : home_url( '/collectie/' );
+$link_url   = ! empty( $link['url'] ) ? $link['url'] : sokkies_url( '/collectie/' );
 $link_label = ! empty( $link['title'] ) ? $link['title'] : 'Bekijk';
 $assets = get_template_directory_uri() . '/assets/media/';
 ?>

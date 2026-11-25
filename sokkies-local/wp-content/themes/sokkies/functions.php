@@ -601,6 +601,35 @@ function sokkies_actief( $slugs ) {
 }
 
 /**
+ * Een intern adres dat TranslatePress nog MAG vertalen.
+ *
+ * home_url() gaat door TranslatePress heen (filter 'home_url',
+ * class-translate-press.php r499) en krijgt het voorvoegsel van de HUIDIGE
+ * taal mee. Op een Duitse pagina geeft sokkies_url( '/collectie/' ) dus
+ * .../de/collectie/: het voorvoegsel klopt, de SLUG niet. En omdat die link
+ * al een taalvoorvoegsel draagt, laat de vertaalronde over de pagina hem
+ * met rust. Gevolg: een Nederlandse slug in de Duitse bron, die het via een
+ * 301 alsnog goed doet (/de/collectie/ -> /de/sammlung/, gemeten) maar een
+ * omweg is en in de broncode verkeerd staat.
+ *
+ * Links die WEL goed gaan staan als /collectie/ in de HTML - de adressen uit
+ * de ACF-linkvelden bijvoorbeeld - en daar maakt TranslatePress zelf
+ * /de/sammlung/ van. Deze helper levert precies die vorm: de kale basis uit
+ * wp_options met het pad erachter. get_option( 'home' ) wordt NIET door
+ * TranslatePress gefilterd (alleen 'home_url' is dat) en is dezelfde waarde
+ * die TranslatePress intern gebruikt (get_abs_home(), class-url-converter.php
+ * r708) - vandaar geen set_url_scheme() eroverheen: afwijken van die waarde
+ * is precies wat je hier niet wilt.
+ *
+ * GEBRUIK DIT VOOR ELK ADRES DAT IN DE PAGINA BELANDT. Voor een vergelijking
+ * met de huidige URL of voor wp_safe_redirect() hoort home_url() juist wel:
+ * daar wil je het echte adres van nu.
+ */
+function sokkies_url( $pad = '/' ) {
+	return untrailingslashit( (string) get_option( 'home' ) ) . '/' . ltrim( (string) $pad, '/' );
+}
+
+/**
  * Chunk 3: pagina's bewerken als pure sectie-builder — Gutenberg uit voor
  * pages (het ACF-veld 'Secties' ís de editor; design blijft in code).
  */
@@ -1391,8 +1420,8 @@ function sokkies_footer_legal_links() {
 
 	if ( ! $links ) {
 		$links = array(
-			'<a href="' . esc_url( home_url( '/juridisch/' ) ) . '">Algemene voorwaarden</a>',
-			'<a href="' . esc_url( home_url( '/cookieverklaring/' ) ) . '">Cookieverklaring</a>',
+			'<a href="' . esc_url( sokkies_url( '/juridisch/' ) ) . '">Algemene voorwaarden</a>',
+			'<a href="' . esc_url( sokkies_url( '/cookieverklaring/' ) ) . '">Cookieverklaring</a>',
 		);
 	}
 
@@ -1895,12 +1924,12 @@ function sokkies_hoofdmenu() {
 		// Fallback = de statische nav uit htmlv, 1:1.
 		return array(
 			array( 'label' => 'Home',            'url' => home_url( '/' ),               'mega' => false, 'alleen_mobiel' => true,  'actief' => is_front_page() ),
-			array( 'label' => 'Sokkencollectie', 'url' => home_url( '/collectie/' ),     'mega' => true,  'alleen_mobiel' => false, 'actief' => is_page( 'collectie' ) || is_singular( 'sokkies_soktype' ) ),
-			array( 'label' => 'Configurator',    'url' => home_url( '/configurator/' ),  'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'configurator' ) ),
+			array( 'label' => 'Sokkencollectie', 'url' => sokkies_url( '/collectie/' ),     'mega' => true,  'alleen_mobiel' => false, 'actief' => is_page( 'collectie' ) || is_singular( 'sokkies_soktype' ) ),
+			array( 'label' => 'Configurator',    'url' => sokkies_url( '/configurator/' ),  'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'configurator' ) ),
 			array( 'label' => 'Inspiratie',      'url' => '#',                           'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( array( 'toepassingen', 'reviews-en-cases', 'downloads', 'blogs' ) ) || is_singular( 'sokkies_blog' ) ),
-			array( 'label' => 'Werkwijze',       'url' => home_url( '/werkwijze/' ),     'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'werkwijze' ) ),
-			array( 'label' => 'Over ons',        'url' => home_url( '/over-ons/' ),      'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'over-ons' ) ),
-			array( 'label' => 'Contact',         'url' => home_url( '/contact/' ),       'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'contact' ) ),
+			array( 'label' => 'Werkwijze',       'url' => sokkies_url( '/werkwijze/' ),     'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'werkwijze' ) ),
+			array( 'label' => 'Over ons',        'url' => sokkies_url( '/over-ons/' ),      'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'over-ons' ) ),
+			array( 'label' => 'Contact',         'url' => sokkies_url( '/contact/' ),       'mega' => false, 'alleen_mobiel' => false, 'actief' => is_page( 'contact' ) ),
 		);
 	}
 
@@ -2045,7 +2074,7 @@ function sokkies_header_cta() {
 	$link  = function_exists( 'get_field' ) ? get_field( 'cta_link', 'option' ) : null;
 	$label = trim( (string) sokkies_optie( 'cta_label', '' ) );
 
-	$url = is_array( $link ) && ! empty( $link['url'] ) ? $link['url'] : home_url( '/offerte/' );
+	$url = is_array( $link ) && ! empty( $link['url'] ) ? $link['url'] : sokkies_url( '/offerte/' );
 
 	if ( '' === $label && is_array( $link ) && ! empty( $link['title'] ) ) {
 		$label = $link['title'];
@@ -2076,19 +2105,19 @@ function sokkies_footermenu() {
 	if ( empty( $rijen ) || ! is_array( $rijen ) ) {
 		return array(
 			1 => array(
-				array( 'label' => 'Sokkencollectie', 'url' => home_url( '/collectie/' ),    'target' => '' ),
-				array( 'label' => 'Configurator',    'url' => home_url( '/configurator/' ), 'target' => '' ),
+				array( 'label' => 'Sokkencollectie', 'url' => sokkies_url( '/collectie/' ),    'target' => '' ),
+				array( 'label' => 'Configurator',    'url' => sokkies_url( '/configurator/' ), 'target' => '' ),
 				array( 'label' => 'Inspiratie',      'url' => '#',                          'target' => '' ),
-				array( 'label' => 'Werkwijze',       'url' => home_url( '/werkwijze/' ),    'target' => '' ),
-				array( 'label' => 'Over ons',        'url' => home_url( '/over-ons/' ),     'target' => '' ),
+				array( 'label' => 'Werkwijze',       'url' => sokkies_url( '/werkwijze/' ),    'target' => '' ),
+				array( 'label' => 'Over ons',        'url' => sokkies_url( '/over-ons/' ),     'target' => '' ),
 			),
 			2 => array(
-				array( 'label' => 'Contact',                'url' => home_url( '/contact/' ),              'target' => '' ),
-				array( 'label' => 'Downloads & templates',  'url' => home_url( '/downloads/' ),            'target' => '' ),
-				array( 'label' => 'Veelgestelde vragen',    'url' => home_url( '/veelgestelde-vragen/' ),  'target' => '' ),
+				array( 'label' => 'Contact',                'url' => sokkies_url( '/contact/' ),              'target' => '' ),
+				array( 'label' => 'Downloads & templates',  'url' => sokkies_url( '/downloads/' ),            'target' => '' ),
+				array( 'label' => 'Veelgestelde vragen',    'url' => sokkies_url( '/veelgestelde-vragen/' ),  'target' => '' ),
 				array( 'label' => 'Projecten',              'url' => '#',                                  'target' => '' ),
-				array( 'label' => 'Blogs',                  'url' => home_url( '/blogs/' ),                'target' => '' ),
-				array( 'label' => 'Sokkies geeft terug',    'url' => home_url( '/sokkies-geeft-terug/' ), 'target' => '' ),
+				array( 'label' => 'Blogs',                  'url' => sokkies_url( '/blogs/' ),                'target' => '' ),
+				array( 'label' => 'Sokkies geeft terug',    'url' => sokkies_url( '/sokkies-geeft-terug/' ), 'target' => '' ),
 			),
 		);
 	}
@@ -2205,7 +2234,7 @@ add_filter( 'gform_submit_button', function ( $button, $form ) {
 		return $button;
 	}
 
-	$alt = '<a href="' . esc_url( home_url( '/offerte/' ) ) . '" class="ct-alt-btn">'
+	$alt = '<a href="' . esc_url( sokkies_url( '/offerte/' ) ) . '" class="ct-alt-btn">'
 	     . '<svg xmlns="http://www.w3.org/2000/svg" width="12.199" height="9.39" viewBox="0 0 12.199 9.39">'
 	     . '<g transform="translate(0.5 0.683)">'
 	     . '<path d="M1289.087,543v4h11" transform="translate(-1289.087 -542.997)" fill="none" stroke="#28121b" stroke-linecap="round" stroke-width="1"/>'

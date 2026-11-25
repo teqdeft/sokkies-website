@@ -11,7 +11,7 @@ $type_ids   = get_sub_field( 'soktypes' );
 $knop_tonen = get_sub_field( 'knop_tonen' );
 $knop_tonen = ( null === $knop_tonen ) ? true : (bool) $knop_tonen;
 $knop       = get_sub_field( 'knop' );
-$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : home_url( '/collectie/' );
+$knop_url   = ! empty( $knop['url'] ) ? $knop['url'] : sokkies_url( '/collectie/' );
 $knop_label = ! empty( $knop['title'] ) ? $knop['title'] : 'Bekijk collectie';
 
 if ( ! $type_ids ) {

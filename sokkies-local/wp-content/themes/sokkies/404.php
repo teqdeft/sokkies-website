@@ -15,7 +15,7 @@ get_header();
         <p>Misschien is de pagina verplaatst of verwijderd.<br>Geen zorgen, vanaf hier vind je je weg terug.</p>
         <div class="er-actions">
           <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="cta">Naar de homepage</a>
-          <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>" class="cta-light">Bekijk collectie</a>
+          <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>" class="cta-light">Bekijk collectie</a>
         </div>
       </div>
     </section>
@@ -25,10 +25,10 @@ get_header();
       <div class="container">
         <h3>Of ga direct naar:</h3>
         <div class="er-links-row">
-          <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
-          <a href="<?php echo esc_url( home_url( '/werkwijze/' ) ); ?>">Werkwijze</a>
-          <a href="<?php echo esc_url( home_url( '/offerte/' ) ); ?>"><?php echo esc_html( sokkies_cta_label() ); ?></a>
-          <a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact</a>
+          <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">Sokkencollectie</a>
+          <a href="<?php echo esc_url( sokkies_url( '/werkwijze/' ) ); ?>">Werkwijze</a>
+          <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>"><?php echo esc_html( sokkies_cta_label() ); ?></a>
+          <a href="<?php echo esc_url( sokkies_url( '/contact/' ) ); ?>">Contact</a>
         </div>
       </div>
     </section>

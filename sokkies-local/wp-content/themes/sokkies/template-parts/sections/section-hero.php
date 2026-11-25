@@ -58,7 +58,7 @@ $assets = get_template_directory_uri() . '/assets/media/';
                  Alleen als er geen echt kruimelpad staat: twee navigatieregels
                  boven elkaar zou dubbelop zijn. */ ?>
         <nav class="breadcrumb breadcrumb-terug<?php echo ( 'beige' === $stijl ) ? '' : ' breadcrumb-terug-licht'; ?>" aria-label="Kruimelpad">
-          <a href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">
+          <a href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="11" viewBox="0 0 14 11" aria-hidden="true">
               <path d="M13 5.5H1M5.5 1 1 5.5 5.5 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>

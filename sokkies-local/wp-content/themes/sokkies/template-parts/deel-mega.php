@@ -79,6 +79,6 @@
                             <span><?php echo esc_html( $usp['tekst'] ); ?></span>
                             <?php endforeach; ?>
                             <?php endif; /* einde uitgeschakelde pluspunten */ ?>
-                            <a class="cta-light" href="<?php echo esc_url( home_url( '/collectie/' ) ); ?>">Bekijk collectie</a>
+                            <a class="cta-light" href="<?php echo esc_url( sokkies_url( '/collectie/' ) ); ?>">Bekijk collectie</a>
                         </div>
                         </div>
