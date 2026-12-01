@@ -7632,3 +7632,60 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   314px tekst, allemaal onder de drempel, dus geen enkele tab toont de knop
   uit zichzelf. Op live is de GOTS-tab 2344px. De test hierboven is daarom met
   een tijdelijk verlaagde inklaphoogte gedaan.
+
+  "INPAK & VERZENDING" GESPLITST IN INPAKKEN EN INDIVIDUEEL VERZENDEN
+  (2026-12-01, wens klant via Kulwant). Kiest de bezoeker Inpakken, dan gaat
+  Geschenkdoosjes automatisch mee aan; kiest hij Individueel verzenden, dan
+  Inpakken en Geschenkdoosjes. (De klant schreef ook "Individuele verzending";
+  de productnaam in zijn eerste alinea, "Individueel verzenden", is aangehouden.)
+  HET MECHANISME BESTOND AL: "Kan niet zonder" op Website-instellingen >
+  Aanvullende opties (commit ad3e885f, 2026-10-28) - data-vereist op de kaart,
+  pasVereistToe() in offerte.js, vangnet op gform_pre_submission prio 11. Die
+  stond toen op "Inpak & verzending -> Geschenkdoosjes". Gedrag: aanzetten zet
+  het vereiste mee aan; het vereiste UITzetten zet wat ervan afhangt ook uit
+  (blijft er niets over, dan "Geen extra's"); de afhankelijke optie uitzetten
+  laat de vereiste staan, want die is los te bestellen. In de browser
+  nagelopen in acht scenario's.
+  CODE (deployt mee):
+  - sokkies_offerte_extra_vereist() REKENT DOOR: wat een vereiste optie zelf
+    nodig heeft komt er ook bij. Een rij met alleen "Individueel verzenden ->
+    Inpakken" levert dus ook Geschenkdoosjes op (getest met tijdelijk zo'n rij).
+    JS en server lezen dezelfde lijst. Kringen lopen niet vast.
+  - NIEUW FILTER: "Geen extra's" wordt altijd als LAATSTE kaart gerenderd
+    (gform_field_choice_markup_pre_render prio 20; niet in editor/entry detail).
+  - themafoto-terugval 'Inpakken' => gift4.png; mailvertalingen in
+    formulier-talen.php voor beide namen in en/de/fr. De Duitse en Franse
+    woorden volgen BEWUST wat TranslatePress op de kaart zette (Verpacken /
+    Individuelle Lieferung, Emballage / Envoi individuel), zodat de mail
+    hetzelfde zegt als de kaart; de oude naam blijft staan voor oude inzendingen.
+  WAAROM DE NIEUWE KEUZE ACHTERAAN STAAT IN GRAVITY FORMS - de belangrijkste
+  les van deze ronde: een gewoon checkboxveld nummert zijn invoervelden op
+  POSITIE (GF_Field_Checkbox::get_checkbox_choices; alleen multi_choice en
+  image_choice koppelen op een vaste 'key'). Eerst tussengevoegd na Inpakken
+  met een nieuwe input 6.8 - de browser stuurde hem toen als input_6.4, het id
+  van Borduren. Tussenvoegen en hernummeren zou Borduren/Antislip/Frills/Geen
+  extra's elk een id laten opschuiven: fout in de kolommen van ~2.000 oude
+  inzendingen en in de ACTIEVE ZAPIER-FEED (gravityformszapier, feed
+  "website_offerte"), die per optie een eigen sleutel doorstuurt met de optie
+  als naam. Achteraan = alle bestaande ids gelijk, nieuwe = 6.8; het filter
+  hierboven zet "Geen extra's" voor de bezoeker weer achteraan.
+  Nagemeten: positie i rendert als 6.i en dat is ook het opgeslagen input-id
+  (8/8 OK); GF's eigen get_value_submission slaat 6.1/6.3/6.8 onder het juiste
+  label op; zonder JS vult het vangnet 6.8 aan met 6.3 en 6.1. Geen echte
+  testinzending gedaan: de Zapier-feed zou die naar de live Zap sturen.
+  LET OP ZAPIER: de sleutel "Inpak & verzending" verdwijnt, "Inpakken" en
+  "Individueel verzenden" komen erbij; de gecombineerde sleutel "Aanvullende
+  opties" (kommalijst) blijft. Mapt de Zap de oude per-optie-sleutel, dan moet
+  die worden bijgewerkt.
+  DATABASE (lokaal gedaan, deployt NIET mee - op dev/live met de hand):
+  1. Gravity Forms > Offerte - website > Aanvullende opties: "Inpak &
+     verzending" hernoemen naar "Inpakken" (zelfde plek), en "Individueel
+     verzenden" ONDERAAN toevoegen, na "Geen extra's". NIET omhoog slepen -
+     zie hierboven.
+  2. Website-instellingen > Aanvullende opties: rij "Inpak & verzending" ->
+     Optie "Inpakken" (foto en "Kan niet zonder: Geschenkdoosjes" blijven);
+     nieuwe rij "Individueel verzenden", foto = de tape-op-doos-foto
+     (sokken-bedrukken-inpakservice.png, lokaal #1878), Kan niet zonder:
+     Inpakken (Geschenkdoosjes volgt vanzelf, mag er ook bij).
+  Back-ups van het formulier en de CMS-rijen van vóór de wijziging staan in de
+  scratchpad van die sessie (backup-form31.json, backup-offerte-extras.json).

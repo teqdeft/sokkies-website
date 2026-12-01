@@ -253,7 +253,9 @@ function sokkies_form_keuzes( $taal ) {
 			'Labels'                       => 'Labels',
 			'Geschenkdoosjes'              => 'Gift boxes',
 			'Kaartjes'                     => 'Cards',
-			'Inpak & verzending'           => 'Packing & shipping',
+			'Inpak & verzending'           => 'Packing & shipping', // vóór 2026-12-01
+			'Inpakken'                     => 'Packing',
+			'Individueel verzenden'        => 'Individual shipping',
 			"Geen extra's"                 => 'No extras',
 			'Nee, alleen een sample'       => 'No, just a sample',
 			'Ik wil toch een proefontwerp' => 'I would like a trial design after all',
@@ -285,7 +287,11 @@ function sokkies_form_keuzes( $taal ) {
 			'Labels'                       => 'Etiketten',
 			'Geschenkdoosjes'              => 'Geschenkboxen',
 			'Kaartjes'                     => 'Kärtchen',
-			'Inpak & verzending'           => 'Verpackung & Versand',
+			'Inpak & verzending'           => 'Verpackung & Versand', // vóór 2026-12-01
+			// Gelijk aan wat TranslatePress op de kaart zet (2026-12-01), zodat de
+			// mail hetzelfde zegt als wat de bezoeker heeft aangeklikt.
+			'Inpakken'                     => 'Verpacken',
+			'Individueel verzenden'        => 'Individuelle Lieferung',
 			"Geen extra's"                 => 'Keine Extras',
 			'Nee, alleen een sample'       => 'Nein, nur ein Muster',
 			'Ik wil toch een proefontwerp' => 'Ich möchte doch ein Probedesign',
@@ -317,7 +323,10 @@ function sokkies_form_keuzes( $taal ) {
 			'Labels'                       => 'Étiquettes',
 			'Geschenkdoosjes'              => 'Coffrets cadeaux',
 			'Kaartjes'                     => 'Cartes',
-			'Inpak & verzending'           => 'Emballage et expédition',
+			'Inpak & verzending'           => 'Emballage et expédition', // vóór 2026-12-01
+			// Gelijk aan wat TranslatePress op de kaart zet (2026-12-01).
+			'Inpakken'                     => 'Emballage',
+			'Individueel verzenden'        => 'Envoi individuel',
 			"Geen extra's"                 => 'Aucun extra',
 			'Nee, alleen een sample'       => 'Non, juste un échantillon',
 			'Ik wil toch een proefontwerp' => "Je souhaite finalement un design d'essai",

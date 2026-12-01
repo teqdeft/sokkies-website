@@ -2938,7 +2938,7 @@ Het item is vanzelf gemarkeerd als "huidige pagina" wanneer de bezoeker op de ge
 						/* Zelfde twee als hierboven, voor ACF Extended. */
 						'search_placeholder' => '',
 						'allow_custom'       => 0,
-						'instructions'       => 'Leeg = deze optie staat op zichzelf. Kies je hier een andere optie, dan gaat die automatisch mee aan zodra de bezoeker deze optie kiest, en gaat deze optie weer uit als hij die andere uitvinkt. De omgekeerde weg blijft vrij: de andere optie kan wel los besteld worden.',
+						'instructions'       => 'Leeg = deze optie staat op zichzelf. Kies je hier een andere optie, dan gaat die automatisch mee aan zodra de bezoeker deze optie kiest, en gaat deze optie weer uit als hij die andere uitvinkt. De omgekeerde weg blijft vrij: de andere optie kan wel los besteld worden. Wat die andere optie zelf nodig heeft, gaat ook mee aan — dat hoef je hier niet nog eens te kiezen.',
 					),
 					array(
 						'key'          => 'field_si_extra_uitleg',

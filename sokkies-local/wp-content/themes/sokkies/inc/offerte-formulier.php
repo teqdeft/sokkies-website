@@ -1894,6 +1894,32 @@ function sokkies_offerte_extra_vereist() {
 			$cache[ $naam ] = array_values( array_unique( $schoon ) );
 		}
 	}
+
+	/* DOORREKENEN (2026-12-01, "Inpak & verzending" gesplitst in Inpakken en
+	   Individueel verzenden): Inpakken kan niet zonder Geschenkdoosjes, en
+	   Individueel verzenden niet zonder Inpakken - dus ook niet zonder
+	   Geschenkdoosjes. Die tweede stap hoeft de redacteur niet zelf in te
+	   vullen; hier wordt elke lijst aangevuld met wat de opties erin op hun
+	   beurt nodig hebben. Een kring (A heeft B nodig, B heeft A nodig) loopt
+	   niet vast: wat al in de lijst staat wordt niet opnieuw bekeken, en de
+	   optie zelf komt er nooit in. offerte.js en het vangnet op de server lezen
+	   allebei deze lijst, dus die doen vanzelf mee. */
+	$direct = $cache;
+	foreach ( $direct as $naam => $nodig ) {
+		$te_doen = $nodig;
+		$alles   = array();
+		while ( $te_doen ) {
+			$n = array_shift( $te_doen );
+			if ( $n === $naam || in_array( $n, $alles, true ) ) {
+				continue;
+			}
+			$alles[] = $n;
+			if ( ! empty( $direct[ $n ] ) ) {
+				$te_doen = array_merge( $te_doen, $direct[ $n ] );
+			}
+		}
+		$cache[ $naam ] = $alles;
+	}
 	return $cache;
 }
 /**
@@ -2047,6 +2073,13 @@ function sokkies_offerte_extra_fotos() {
 		'Geschenkdoosjes'    => 'gift2.png',
 		'Kaartjes'           => 'gift3.png',
 		'Inpak & verzending' => 'gift4.png',
+		/* Sinds 2026-12-01 twee losse opties. Inpakken krijgt het beeld van de
+		   oude gecombineerde optie (sok in bedrukte verpakking). Voor
+		   Individueel verzenden is er geen themabeeld: zijn foto komt uit
+		   Website-instellingen > Aanvullende opties. Zonder die rij toont de
+		   kaart het grijze vlak - "Geen extra's" blijft dan toch herkend,
+		   want offerte.js zoekt die op de waarde, niet op de vorm. */
+		'Inpakken'           => 'gift4.png',
 	);
 }
 
@@ -2219,6 +2252,63 @@ add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice,
 
 	return $nieuw ? $nieuw : $markup;
 }, 10, 4 );
+
+/**
+ * "GEEN EXTRA'S" STAAT ALTIJD ALS LAATSTE KAART (2026-12-01).
+ *
+ * Aanleiding: "Inpak & verzending" werd gesplitst in Inpakken en Individueel
+ * verzenden. De nieuwe keuze staat in Gravity Forms bewust ACHTERAAN, na
+ * "Geen extra's", en dat is geen slordigheid:
+ *
+ * Een gewoon checkboxveld nummert zijn invoervelden op POSITIE (6.1, 6.2, ...,
+ * zie GF_Field_Checkbox::get_checkbox_choices; alleen de nieuwere veldtypes
+ * multi_choice/image_choice koppelen op een vaste sleutel). Een keuze in het
+ * MIDDEN tussenvoegen schuift dus het id van elke keuze erna een plek op:
+ * Borduren zou van 6.4 naar 6.5 gaan, enzovoort. Dat raakt de 2.000 bestaande
+ * inzendingen (de kolommen per optie kloppen dan niet meer) én de actieve
+ * Zapier-koppeling, die elke optie als eigen sleutel doorstuurt. Achteraan
+ * toevoegen laat alle bestaande ids staan; de nieuwe krijgt 6.8.
+ *
+ * Wat de bezoeker ziet regelen we hier: de kaart van "Geen extra's" wordt
+ * achtergehouden en na de LAATSTE keuze weer ingevoegd. Alleen de volgorde in
+ * de HTML verandert - naam, id en for-attribuut van elke kaart blijven gelijk,
+ * dus wat er verstuurd en opgeslagen wordt is precies hetzelfde. Herkend op de
+ * WAARDE, net als in offerte.js; die is in elke taal Nederlands.
+ *
+ * Niet in de formulierbouwer en niet in het inzendingenscherm: daar hoort de
+ * echte volgorde zichtbaar te blijven.
+ */
+add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice, $field, $value ) {
+	static $bewaard = array();
+	if ( ! is_object( $field ) || ! sokkies_form_eigen_opmaak( $field->formId )
+		|| $field->is_form_editor() || $field->is_entry_detail() ) {
+		return $markup;
+	}
+	$css = ' ' . preg_replace( '/\s+/', ' ', trim( (string) $field->cssClass ) ) . ' ';
+	if ( false === strpos( $css, ' of-extras ' ) ) {
+		return $markup;
+	}
+	$keuzes = array_values( (array) $field->choices );
+	if ( count( $keuzes ) < 2 ) {
+		return $markup;
+	}
+
+	$sleutel = $field->formId . '_' . $field->id;
+	$deze    = sokkies_offerte_keuzetekst( isset( $choice['value'] ) ? $choice['value'] : '' );
+	$slot    = end( $keuzes );
+	$laatste = sokkies_offerte_keuzetekst( isset( $slot['value'] ) ? $slot['value'] : '' );
+
+	if ( "Geen extra's" === $deze && $deze !== $laatste ) {
+		$bewaard[ $sleutel ] = $markup;
+		return '';
+	}
+	if ( $deze === $laatste && isset( $bewaard[ $sleutel ] ) ) {
+		$markup .= $bewaard[ $sleutel ];
+		unset( $bewaard[ $sleutel ] );
+	}
+
+	return $markup;
+}, 20, 4 );
 
 /** Maximum aantal soktypes per formulier-id, voor offerte.js. */
 function sokkies_soktype_maxima() {
