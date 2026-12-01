@@ -27,12 +27,35 @@ jobs:
           local-dir: ./                 # deploy the entire repo
           server-dir: /public_html/sokkies-website/
           dangerous-clean-slate: false
+          # EIGEN NAAM VOOR HET SYNCBESTAND (2026-12-01). Het standaardbestand
+          # .ftp-deploy-sync-state.json op de server stond nog op 22-10 15:39 en
+          # noemde 257 bestanden in themes/twentytwentyfive. Commit f7ef082f
+          # haalde die map die dag uit de repo, dus elke run wilde ze op de
+          # server verwijderen - maar daar bestond de map niet meer:
+          # "550 Can't change directory to ...twentytwentyfive". De run stopte
+          # dan vóór hij een nieuwe stand wegschreef, dus de volgende liep
+          # precies zo vast. ELKE deploy sindsdien is mislukt (minstens #361-#385).
+          # Met een nieuwe naam vindt de action geen oude stand, uploadt hij één
+          # keer alles wat niet is uitgesloten en verwijdert hij niets.
+          # NIET TERUGZETTEN naar de standaardnaam: dan leest hij de oude stand
+          # weer en loopt hij opnieuw vast.
+          state-name: .ftp-deploy-sync-state-v2.json
           # LET OP: plugins, taalbestanden en htmlv blijven WEL in git staan, maar
           # gaan NIET mee over FTPS. Commit 881a4e7c zette 7097 plugin-bestanden
           # (214 MB) in de repo; sindsdien liep elke deploy in de time-out van 60
           # minuten en is er sinds 2026-10-22 niets meer op dev geland (23 commits).
           # Dev installeert zijn eigen plugins via WordPress, dus dit hoeft er niet
           # langs. Versiebeheer blijft, alleen het uploaden vervalt.
+          # WORDPRESS-KERN IN DE ROOT EN .HTACCESS (2026-12-01, onderaan de lijst):
+          # zelfde reden als wp-admin/wp-includes - de server beheert die zelf.
+          # Dev draait WordPress 7.1.2 (bijgewerkt op de server), de repo heeft
+          # 7.0.4; een upload van wp-settings.php/wp-load.php zou die versies
+          # mengen. .htaccess wordt per omgeving gegenereerd (WordPress-regels,
+          # het LiteSpeed-blok met een cookiehash per site, de Wordfence-firewall);
+          # de repokopie bevat de lokale waarden. Een regelwijziging daarin moet
+          # dus met de hand op de server.
+          # (Geen commentaar BINNEN de lijst hieronder: in een YAML-blok na "|" is
+          # een #-regel gewoon tekst en dus een uitsluitpatroon.)
           exclude: |
             **/.git*
             **/.git*/**
@@ -52,3 +75,9 @@ jobs:
             **/sokkies-local/wp-content/plugins/**
             **/sokkies-local/wp-content/languages/**
             **/htmlv/**
+            **/sokkies-local/.htaccess
+            **/sokkies-local/index.php
+            **/sokkies-local/wp-*.php
+            **/sokkies-local/xmlrpc.php
+            **/sokkies-local/license.txt
+            **/sokkies-local/readme.html

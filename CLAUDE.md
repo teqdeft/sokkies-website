@@ -7689,3 +7689,40 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
      Inpakken (Geschenkdoosjes volgt vanzelf, mag er ook bij).
   Back-ups van het formulier en de CMS-rijen van vóór de wijziging staan in de
   scratchpad van die sessie (backup-form31.json, backup-offerte-extras.json).
+
+  DE CI-DEPLOY WAS SINDS 22-10 STUK - NU HERSTELD (2026-12-01, ontdekt bij het
+  pushen van de Inpakken-wijziging). CORRECTIE op de notitie van 2026-10-29:
+  daar staat dat de runs na het uitsluiten van plugins/languages/htmlv weer
+  werkten ("een run duurt nu ~60 seconden"). Ze werden sneller, maar MISLUKTEN
+  nog steeds: op GitHub Actions staan #361 t/m #385 allemaal op failed met
+  "FTPError: 550 Can't change directory to //public_html/sokkies-website/
+  sokkies-local/wp-content/themes/twentytwentyfive".
+  OORZAAK: commit f7ef082f (22-10) haalde de standaardthema's uit de repo. Het
+  syncbestand op de server (/public_html/sokkies-website/
+  .ftp-deploy-sync-state.json, generatedTime 22-10 15:39) noemde daar nog 257
+  bestanden van. Elke run wilde ze verwijderen, de map bestond op de server
+  niet meer, de run stopte VÓÓR hij een nieuwe stand wegschreef - en dus liep
+  de volgende run exact zo vast. Hoe dev/live sindsdien tóch wijzigingen
+  kregen, is niet achterhaald (dev had in elk geval niet de commits van daarna
+  via de CI; een git-pull op de server is niet aangetroffen).
+  HERSTEL in deploy.yml:
+  - state-name: .ftp-deploy-sync-state-v2.json - geen oude stand, dus één keer
+    alles uploaden wat niet is uitgesloten, niets verwijderen. NIET terugzetten
+    naar de standaardnaam.
+  - NIEUWE EXCLUDES: de WordPress-kernbestanden in de root van sokkies-local
+    (index.php, wp-*.php, xmlrpc.php, license.txt, readme.html) en
+    sokkies-local/.htaccess. Dev draait WordPress 7.1.2 (bijgewerkt op de
+    server, gezien aan ver=7.1.2 op de wp-includes-assets), de repo 7.0.4: een
+    upload van wp-settings.php/wp-load.php zou die versies mengen, en die
+    bestanden zaten bij de 63 die sinds 22-10 gewijzigd waren - ook een
+    gewone, werkende deploy had dat dus gedaan. .htaccess is per omgeving
+    (WordPress-regels, LiteSpeed-blok met cookiehash per site, Wordfence).
+    Patronen getest tegen git ls-files: precies die 18 bestanden vallen af.
+  - Commentaar in deploy.yml staat BOVEN "exclude: |": in een YAML-blok is een
+    #-regel tekst en dus een patroon.
+  NOG OPEN: (1) het oude syncbestand staat nog op de server en is, net als het
+  nieuwe -v2-bestand, PUBLIEK op te vragen (alle paden in de repo); hoort
+  achter een deny in /public_html/sokkies-website/ of weg via FTP. (2) De repo
+  teqdeft/sokkies-website lijkt PUBLIEK: GitHub toont de Actions-runs aan een
+  niet-ingelogde browser ("Sign in to view logs"), terwijl hierboven staat dat
+  hij privé is - en hij bevat ACF Pro, Gravity Forms en deze notities.
