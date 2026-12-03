@@ -2766,19 +2766,42 @@ Het item is vanzelf gemarkeerd als "huidige pagina" wanneer de bezoeker op de ge
 				'type'         => 'text',
 				'instructions' => 'Leeg = "© 2026 Sokkies". Let op: het jaartal verandert niet vanzelf.',
 			),
+			/* Nederlands links, Duits rechts: per regel staat het Duitse
+			   nummer naast het Nederlandse dat het op de Duitse website
+			   vervangt (2026-12-03, klantvraag). */
 			array(
 				'key'          => 'field_si_fi_kvk',
 				'label'        => 'KVK-nummer',
 				'name'         => 'footer_kvk',
 				'type'         => 'text',
+				'wrapper'      => array( 'width' => 50 ),
 				'instructions' => 'Leeg = 89538226. Alleen het nummer; "KVK:" staat er al voor.',
+			),
+			array(
+				'key'          => 'field_si_fi_hrb',
+				'label'        => 'Handelsregister (Duitse website)',
+				'name'         => 'footer_hrb',
+				'type'         => 'text',
+				'wrapper'      => array( 'width' => 50 ),
+				'placeholder'  => 'HRB 123456',
+				'instructions' => 'Vervangt het KVK-nummer, alleen op de Duitse website. Leeg = daar ook het KVK-nummer. Typ het zoals het er moet staan, bijvoorbeeld HRB 123456; "Handelsregister:" staat er al voor.',
 			),
 			array(
 				'key'          => 'field_si_fi_btw',
 				'label'        => 'BTW-nummer',
 				'name'         => 'footer_btw',
 				'type'         => 'text',
+				'wrapper'      => array( 'width' => 50 ),
 				'instructions' => 'Leeg = NL865014218B01. Alleen het nummer; "BTW:" staat er al voor.',
+			),
+			array(
+				'key'          => 'field_si_fi_ust',
+				'label'        => 'USt-IdNr. (Duitse website)',
+				'name'         => 'footer_ust_id',
+				'type'         => 'text',
+				'wrapper'      => array( 'width' => 50 ),
+				'placeholder'  => 'DE123456789',
+				'instructions' => 'Vervangt het BTW-nummer, alleen op de Duitse website. Leeg = daar ook het BTW-nummer. Alleen het nummer; "USt-IdNr.:" staat er al voor.',
 			),
 			array(
 				'key'          => 'field_si_fi_legal',

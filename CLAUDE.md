@@ -7726,3 +7726,35 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   teqdeft/sokkies-website lijkt PUBLIEK: GitHub toont de Actions-runs aan een
   niet-ingelogde browser ("Sign in to view logs"), terwijl hierboven staat dat
   hij privé is - en hij bevat ACF Pro, Gravity Forms en deze notities.
+
+  DUITSE REGISTERGEGEVENS IN DE FOOTER (2026-12-03, klantvraag: "op de
+  Duitse website HRB-nummer en Duits BTW-nummer tonen in plaats van KVK en
+  BTW van Nederland, als aparte invulvelden").
+  WAAR HET STAAT: de slotregel van de volle footer
+  (sokkies_footer_slotregel in functions.php). Website-instellingen >
+  Footer-inhoud kreeg twee velden naast KVK/BTW (50/50, Nederlands links,
+  Duits rechts): footer_hrb "Handelsregister (Duitse website)" en
+  footer_ust_id "USt-IdNr. (Duitse website)". Alleen op /de/ (taal 'de')
+  vervangen ze KVK resp. BTW; per veld: leeg = ook daar het Nederlandse
+  nummer, dus tot de klant ze invult verandert er niets. Labels staan er al
+  voor ("Handelsregister:" / "USt-IdNr.:"), de redacteur typt bijv.
+  "HRB 123456" en "DE123456789".
+  data-no-translation OP EEN GENESTE SPAN: de Duitse regels zijn al Duits;
+  zonder attribuut ziet TranslatePress ze als Nederlandse brontekst en
+  vertaalt/registreert hij ze (dezelfde machine die ooit van "BTW" "Übrigens"
+  maakte). De span zit BINNEN de drie spans van de regel; de mobiele opmaak
+  is `.footer-legal > span`, dus die ziet hem niet (gemeten: inline).
+  NAGEMETEN met testwaarden (daarna weer verwijderd, opties weg): leeg =
+  nl/de/en/fr/be exact als voorheen; beide gevuld = alleen /de/ wijzigt;
+  alleen HRB = /de/ HRB + Nederlands BTW-nummer (via TP als "USt-IdNr.:
+  NL..."); testwaarde DE123456789 kwam NIET in de TP-tabellen. 1440 = één
+  regel, 390 = drie blokken (middelste twee regels), 0 h-scroll.
+  TESTVALKUIL: de TP-rij "Handelsregister: HRB 16767" (id 13435) leek nieuw,
+  maar is OUD - het Impressum heeft die tekst zelf als eigen <p>.
+  VOOR DE KLANT: het Impressum (#1393, CMS-tekst) noemt al Sokkies GmbH,
+  Winterberg-Züschen, HRB 16767, maar heeft GEEN regel met de
+  Umsatzsteuer-ID (alleen de footer toont er een). Zodra het Duitse nummer
+  er is, hoort het ook in die Impressumtekst (§ 5 DDG). Is 16767 het nummer
+  dat ze binnenkort krijgen, of een oude waarde? Navragen.
+  DATABASE: de velddefinitie deployt mee, de ingevulde waarden niet - per
+  omgeving invullen in Website-instellingen > Footer-inhoud.

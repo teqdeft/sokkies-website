@@ -1446,6 +1446,30 @@ function sokkies_footer_slotregel() {
 	$kvk       = sokkies_optie( 'footer_kvk', '89538226' );
 	$btw       = sokkies_optie( 'footer_btw', 'NL865014218B01' );
 
+	$kvk_html = '' !== trim( (string) $kvk ) ? 'KVK: ' . esc_html( $kvk ) : '';
+	$btw_html = '' !== trim( (string) $btw ) ? 'BTW: ' . esc_html( $btw ) : '';
+
+	/* DUITSE WEBSITE: EIGEN REGISTERGEGEVENS (2026-12-03, klantvraag: "op de
+	   Duitse website het HRB-nummer en het Duitse BTW-nummer tonen in plaats
+	   van KVK en BTW van Nederland"). Website-instellingen > Footer-inhoud
+	   heeft daarvoor twee eigen velden. Per veld: leeg = op /de/ gewoon het
+	   Nederlandse nummer, zoals tot nu toe.
+	   data-no-translation: deze regels zijn AL Duits. Zonder dat attribuut ziet
+	   TranslatePress ze als Nederlandse brontekst en vertaalt hij ze opnieuw -
+	   met dezelfde machine die van "BTW" ooit "Übrigens" maakte. De span ligt
+	   BINNEN de drie spans van de regel, dus de mobiele opmaak
+	   (.footer-legal > span) ziet hem niet. */
+	if ( 'de' === sokkies_huidige_taal() ) {
+		$hrb = trim( (string) sokkies_optie( 'footer_hrb', '' ) );
+		$ust = trim( (string) sokkies_optie( 'footer_ust_id', '' ) );
+		if ( '' !== $hrb ) {
+			$kvk_html = '<span data-no-translation>Handelsregister: ' . esc_html( $hrb ) . '</span>';
+		}
+		if ( '' !== $ust ) {
+			$btw_html = '<span data-no-translation>USt-IdNr.: ' . esc_html( $ust ) . '</span>';
+		}
+	}
+
 	// Juridische links: gedeeld met de mini-footer, inclusief taalvoorwaarde.
 	$links = sokkies_footer_legal_links();
 
@@ -1456,11 +1480,11 @@ function sokkies_footer_slotregel() {
 	$span1  = esc_html( $copyright ) . ( $eerste ? $punt . $eerste : '' );
 
 	$span2 = $links ? implode( $punt, $links ) : '';
-	if ( '' !== trim( (string) $kvk ) ) {
-		$span2 .= ( $span2 ? $punt : '' ) . 'KVK: ' . esc_html( $kvk );
+	if ( '' !== $kvk_html ) {
+		$span2 .= ( $span2 ? $punt : '' ) . $kvk_html;
 	}
 
-	$span3 = '' !== trim( (string) $btw ) ? 'BTW: ' . esc_html( $btw ) : '';
+	$span3 = $btw_html;
 
 	$uit = '<span>' . $span1 . '</span>';
 	if ( $span2 ) {
