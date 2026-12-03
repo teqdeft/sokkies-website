@@ -7758,3 +7758,17 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   dat ze binnenkort krijgen, of een oude waarde? Navragen.
   DATABASE: de velddefinitie deployt mee, de ingevulde waarden niet - per
   omgeving invullen in Website-instellingen > Footer-inhoud.
+  VERVOLG ZELFDE DAG - BTW-LABEL PER TAAL IN CODE. Na de deploy bleek de
+  Duitse footer op DEV "Übrigens: NL865014218B01" te tonen: TranslatePress las
+  "BTW" als "bij de weg" (= by the way). Lokaal stond dat al jaren goed in het
+  woordenboek (status 2), maar woordenboeken zijn database en verschillen per
+  omgeving; op dev stond in het Engels zelfs nog "BTW:". Nu zet
+  sokkies_footer_slotregel() het label zelf, met data-no-translation:
+  en "VAT:", de "USt-IdNr.:", fr "N° TVA&nbsp;:" (Franse spatie voor de dubbele
+  punt, vast). Nederlands/Vlaams en talen die niet in de lijst staan houden
+  de oude tekst "BTW:" en dus de TP-vertaling - nl/be-markup is
+  byte-ongewijzigd. Het KVK-label is ongemoeid (TP vertaalt dat goed).
+  BEWEZEN door dev's situatie lokaal na te bootsen: de Duitse woordenboekregel
+  tijdelijk op "Übrigens: ..." gezet -> /de/ toonde nog steeds "USt-IdNr.:".
+  Daarna teruggezet (status 2). Ook: /de/ met ingevulde USt-IdNr. toont het
+  DE-nummer; 390 op /fr/ = drie blokken, span inline, 0 h-scroll.

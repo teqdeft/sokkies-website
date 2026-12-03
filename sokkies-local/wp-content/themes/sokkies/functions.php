@@ -1447,7 +1447,31 @@ function sokkies_footer_slotregel() {
 	$btw       = sokkies_optie( 'footer_btw', 'NL865014218B01' );
 
 	$kvk_html = '' !== trim( (string) $kvk ) ? 'KVK: ' . esc_html( $kvk ) : '';
-	$btw_html = '' !== trim( (string) $btw ) ? 'BTW: ' . esc_html( $btw ) : '';
+	$btw_html = '';
+
+	/* HET LABEL VAN HET BTW-NUMMER STAAT PER TAAL IN CODE (2026-12-03). Het
+	   werd door TranslatePress vertaald, en die las het Nederlandse "BTW" als
+	   "bij de weg": op dev stond er in de Duitse footer "Übrigens:" (= by the
+	   way) voor het nummer, in het Engels bleef "BTW:" staan. Lokaal was dat
+	   ooit in het woordenboek gecorrigeerd, maar woordenboeken zijn database
+	   en die verschillen per omgeving - dus het kwam terug op elke omgeving
+	   waar niemand het met de hand had rechtgezet. Nu staat het label hier,
+	   met data-no-translation, en is het overal gelijk.
+	   Een taal die niet in de lijst staat (en Nederlands en Vlaams, waar BTW
+	   gewoon klopt) houdt de oude tekst en dus de vertaling van TranslatePress.
+	   Het Frans krijgt de spatie voor de dubbele punt, zoals het in het Frans
+	   hoort - vast, zodat de dubbele punt niet los op de volgende regel valt. */
+	$btw_labels = array(
+		'en' => 'VAT:',
+		'de' => 'USt-IdNr.:',
+		'fr' => 'N° TVA&nbsp;:',
+	);
+	$taal = sokkies_huidige_taal();
+	if ( '' !== trim( (string) $btw ) ) {
+		$btw_html = isset( $btw_labels[ $taal ] )
+			? '<span data-no-translation>' . $btw_labels[ $taal ] . ' ' . esc_html( $btw ) . '</span>'
+			: 'BTW: ' . esc_html( $btw );
+	}
 
 	/* DUITSE WEBSITE: EIGEN REGISTERGEGEVENS (2026-12-03, klantvraag: "op de
 	   Duitse website het HRB-nummer en het Duitse BTW-nummer tonen in plaats
@@ -1459,7 +1483,7 @@ function sokkies_footer_slotregel() {
 	   met dezelfde machine die van "BTW" ooit "Übrigens" maakte. De span ligt
 	   BINNEN de drie spans van de regel, dus de mobiele opmaak
 	   (.footer-legal > span) ziet hem niet. */
-	if ( 'de' === sokkies_huidige_taal() ) {
+	if ( 'de' === $taal ) {
 		$hrb = trim( (string) sokkies_optie( 'footer_hrb', '' ) );
 		$ust = trim( (string) sokkies_optie( 'footer_ust_id', '' ) );
 		if ( '' !== $hrb ) {
