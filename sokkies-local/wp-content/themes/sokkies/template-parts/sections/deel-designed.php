@@ -12,9 +12,11 @@ $fotos = $args['fotos'];
 
 $assets = get_template_directory_uri() . '/assets/media/';
 $standaard = array( 'Sokkies_FleurBoerdonk_1.png', 'Sokkies_FleurBoerdonk_2.png', 'Sokkies_FleurBoerdonk_3.png', 'Sokkies_FleurBoerdonk_4.png', 'Sokkies_FleurBoerdonk_5.png', 'Sokkies_FleurBoerdonk_1.png', 'Sokkies_FleurBoerdonk_2.png', 'Sokkies_FleurBoerdonk_3.png', 'Sokkies_FleurBoerdonk_4.png' );
+// Alt per foto-URL: mediabibliotheek, anders "Sok" (zoals het was).
+$foto_alts = array();
 if ( $fotos ) {
 	$urls = array();
-	foreach ( $fotos as $foto ) { $urls[] = $foto['url']; }
+	foreach ( $fotos as $foto ) { $urls[] = $foto['url']; $foto_alts[ $foto['url'] ] = sokkies_alt( $foto, 'Sok' ); }
 } else {
 	$urls = array_map( function ( $b ) use ( $assets ) { return $assets . $b; }, $standaard );
 }
@@ -32,7 +34,7 @@ $doel = max( 9, count( $urls ) );
   <div class="swiper designed-swiper">
     <div class="swiper-wrapper">
       <?php for ( $i = 0; $i < $doel; $i++ ) : ?>
-      <div class="swiper-slide"><img src="<?php echo esc_url( $urls[ $i % count( $urls ) ] ); ?>" alt="Sok"></div>
+      <div class="swiper-slide"><img src="<?php echo esc_url( $urls[ $i % count( $urls ) ] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[ $i % count( $urls ) ] ] ?? 'Sok' ); ?>"></div>
       <?php endfor; ?>
     </div>
   </div>

@@ -32,7 +32,7 @@ if ( ! $type_ids ) {
         ?>
         <div class="swiper-slide">
           <a href="<?php echo esc_url( $href ); ?>" class="collection-card">
-            <div class="collection-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( get_the_title( $type_id ) ); ?>"><?php endif; ?></div>
+            <div class="collection-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id ) ); ?>"><?php endif; ?></div>
             <div class="collection-card-foot">
               <div class="collection-info">
                 <span class="collection-name"><?php echo esc_html( get_the_title( $type_id ) ); ?></span>

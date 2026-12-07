@@ -42,7 +42,7 @@ $slides = $eigen ?: $standaard;
         $foto = is_array( $slide['foto'] ?? null ) ? $slide['foto']['url'] : ( ! empty( $slide['bestand'] ) ? $assets . $slide['bestand'] : '' );
       ?>
       <div class="swiper-slide">
-        <div class="timeline-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $slide['jaar'] ); ?>"><?php endif; ?></div>
+        <div class="timeline-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_alt( $slide['foto'] ?? null, $slide['jaar'] ) ); ?>"><?php endif; ?></div>
         <div class="timeline-year"><?php echo esc_html( $slide['jaar'] ); ?></div>
         <h3><?php echo esc_html( $slide['titel'] ); ?></h3>
         <?php // str_replace: de standaardset noteert regelafbraak als letterlijke \n

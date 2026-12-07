@@ -113,11 +113,11 @@ $assets = get_template_directory_uri() . '/assets/media/';
             <div class="case-inner">
               <div class="case-gallery">
                 <div class="case-img case-img-main">
-                  <?php if ( $groot ) : ?><img src="<?php echo esc_url( $groot['url'] ); ?>" alt="<?php echo esc_attr( get_the_title( $case_id ) ); ?>"><?php endif; ?>
+                  <?php if ( $groot ) : ?><img src="<?php echo esc_url( $groot['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $groot, wp_strip_all_tags( get_the_title( $case_id ) ) ) ); ?>"><?php endif; ?>
                 </div>
                 <div class="case-img-col">
-                  <div class="case-img"><?php if ( $klein_1 ) : ?><img src="<?php echo esc_url( $klein_1['url'] ); ?>" alt=""><?php endif; ?></div>
-                  <div class="case-img"><?php if ( $klein_2 ) : ?><img src="<?php echo esc_url( $klein_2['url'] ); ?>" alt=""><?php endif; ?></div>
+                  <div class="case-img"><?php if ( $klein_1 ) : ?><img src="<?php echo esc_url( $klein_1['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $klein_1, wp_strip_all_tags( get_the_title( $case_id ) ) ) ); ?>"><?php endif; ?></div>
+                  <div class="case-img"><?php if ( $klein_2 ) : ?><img src="<?php echo esc_url( $klein_2['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $klein_2, wp_strip_all_tags( get_the_title( $case_id ) ) ) ); ?>"><?php endif; ?></div>
                 </div>
               </div>
               <div class="case-text" data-aos="fade-up" data-aos-delay="100">

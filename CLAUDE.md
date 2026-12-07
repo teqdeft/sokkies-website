@@ -7831,3 +7831,30 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   ongemoeid - en daarna Automatische vertaling weer aanzetten. Dat laatste
   wist ook de melding in de Error Manager
   (clear_disable_machine_translation_notification_from_db).
+
+  ALT-TEKSTEN UIT DE MEDIABIBLIOTHEEK, OVERAL (2026-12-07, melding Rick). De
+  templates zetten zelf een alt (titel van het soktype, "Sok", of niets) en
+  lazen nooit _wp_attachment_image_alt. Op de productpagina's kreeg #prodMain
+  altijd de soktypetitel en hadden de miniaturen alt="".
+  NIEUW in functions.php: sokkies_alt( $beeld, $terugval ) - ACF-array, ID of
+  iets anders - en sokkies_uitgelicht_alt( $post_id, $terugval ) voor
+  uitgelichte afbeeldingen (terugval = posttitel). REGEL: mediabibliotheek
+  wint; leeg = soktypenaam bij soktypes, casetitel bij cases, kaarttitel bij
+  kaarten met een eigen titel, en de oude waarde elders. Echte decoratie
+  (doodles, iconen naast een label, de kaartjes in het offerteformulier, de
+  video-miniatuur) houdt alt="". Galerijen die alleen URL's doorgaven
+  (impact, designed, overons_story/duurz, ws_gets, case-story) houden nu een
+  kaart $foto_alts / $story_alts op URL bij.
+  PDP: miniaturen hebben aria-label "Foto N bekijken" (video: "Video
+  bekijken") en aria-current op de actieve; custom.js zet bij het wisselen
+  main.alt = img.alt van de miniatuur. Van de miniatuur en NIET uit een
+  data-attribuut: TranslatePress vertaalt alt en aria-label (SEO Pack resp.
+  de node-accessors) maar geen data-*.
+  TESTVALKUIL: test-alts in de mediabibliotheek worden door TranslatePress als
+  bronstring opgeslagen (trp_original_strings + dictionaries). Na het testen
+  daar ook opruimen - gedaan voor TESTALT*. De strings "Foto N bekijken" zijn
+  echt en blijven staan; op live staat de automatische vertaling uit (zie
+  hierboven), dus die zijn daar Nederlands tot ze vertaald zijn.
+  NIET LOKAAL GEZIEN: /partners/ (pagina staat lokaal op concept) - pt_partners,
+  pt_otp en pt_dl alleen met php -l gecontroleerd. Huissokken bestaat lokaal
+  niet; getest op kerstsokken (7 foto's).

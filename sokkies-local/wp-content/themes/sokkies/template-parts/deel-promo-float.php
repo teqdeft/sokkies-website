@@ -14,7 +14,7 @@ $assets = get_template_directory_uri() . '/assets/media/';
 ?>
 <aside class="promo-float">
   <div class="promo-float-img">
-    <img src="<?php echo esc_url( $foto ? $foto['url'] : $assets . 'fleurop_mollie_kerst.png' ); ?>" alt="<?php echo esc_attr( $titel ); ?>">
+    <img src="<?php echo esc_url( $foto ? $foto['url'] : $assets . 'fleurop_mollie_kerst.png' ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, $titel ) ); ?>">
   </div>
   <div class="promo-float-body">
     <h3><?php echo esc_html( $titel ); ?></h3>

@@ -61,10 +61,13 @@ $kolommen = array(
 	array( 'slider5.png', 'slider8.png', 'slider3.png', 'slider6.png' ),
 	array( 'slider9.png', 'slider2.png', 'slider5.png', 'slider1.png' ),
 );
+// Alt per foto-URL: mediabibliotheek, anders "Sok" (zoals het was).
+$foto_alts = array();
 if ( $fotos ) {
 	$verdeeld = array( array(), array(), array() );
 	foreach ( $fotos as $i => $foto ) {
 		$verdeeld[ $i % 3 ][] = $foto['url'];
+		$foto_alts[ $foto['url'] ] = sokkies_alt( $foto, 'Sok' );
 	}
 	$kolommen = array();
 	foreach ( $verdeeld as $kolom ) {
@@ -107,7 +110,7 @@ if ( $fotos ) {
           <div class="swiper v-swiper v-swiper-<?php echo (int) ( $k + 1 ); ?>">
             <div class="swiper-wrapper">
               <?php foreach ( $kolom as $url ) : ?>
-              <div class="swiper-slide"><img src="<?php echo esc_url( $url ); ?>" alt="Sok"></div>
+              <div class="swiper-slide"><img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $foto_alts[ $url ] ?? 'Sok' ); ?>"></div>
               <?php endforeach; ?>
             </div>
           </div>

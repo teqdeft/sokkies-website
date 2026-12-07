@@ -14,7 +14,15 @@ $beschrijving = get_field( 'pdp_beschrijving' ) ?: 'Volledig bedrukbaar van top 
 $fotos       = get_field( 'pdp_fotos' );
 if ( ! $fotos ) {
 	$featured = get_the_post_thumbnail_url( $type_id, 'large' );
-	$fotos    = $featured ? array( array( 'url' => $featured, 'alt' => get_the_title() ) ) : array();
+	$fotos    = $featured ? array( array( 'url' => $featured, 'alt' => sokkies_uitgelicht_alt( $type_id ) ) ) : array();
+}
+/* Alt per foto: wat er in de mediabibliotheek staat, en anders de titel van
+   het soktype (melding Rick, 2026-12-07 - eerst kreeg de grote foto altijd de
+   titel en de miniaturen een lege alt). De miniatuur draagt dezelfde alt als
+   de foto die hij opent; custom.js neemt die mee naar #prodMain bij het wisselen. */
+$type_naam = wp_strip_all_tags( get_the_title() );
+foreach ( $fotos as $i => $foto ) {
+	$fotos[ $i ]['alt'] = sokkies_alt( $foto, $type_naam );
 }
 $video       = get_field( 'pdp_video' );
 $video_still = get_field( 'pdp_video_still' );
@@ -97,7 +105,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
              <div class="prod-gallery">
                <div class="prod-main">
                  <?php if ( $fotos ) : ?>
-                 <img id="prodMain" src="<?php echo esc_url( $fotos[0]['url'] ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>">
+                 <img id="prodMain" src="<?php echo esc_url( $fotos[0]['url'] ); ?>" alt="<?php echo esc_attr( $fotos[0]['alt'] ); ?>">
                  <?php endif; ?>
                </div>
                <?php if ( count( $fotos ) > 1 || $video ) : ?>
@@ -112,12 +120,16 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
                ?>
                <div class="prod-thumbs<?php echo $meer_thumbs ? ' heeft-meer' : ''; ?>">
                  <?php foreach ( $fotos as $i => $foto ) : ?>
-                 <button type="button" class="prod-thumb<?php echo 0 === $i ? ' is-active' : ''; ?>"><img src="<?php echo esc_url( $foto['url'] ); ?>" alt=""></button>
+                 <?php /* aria-label geeft de knop een naam ("Foto 2 bekijken"); hij
+                          wint van de alt voor schermlezers, maar de alt blijft staan
+                          voor zoekmachines en is de bron voor #prodMain. TranslatePress
+                          vertaalt beide attributen. */ ?>
+                 <button type="button" class="prod-thumb<?php echo 0 === $i ? ' is-active' : ''; ?>" aria-label="<?php echo esc_attr( sprintf( 'Foto %d bekijken', $i + 1 ) ); ?>"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>><img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( $foto['alt'] ); ?>"></button>
                  <?php endforeach; ?>
                  <?php if ( $video ) :
                    $still = $video_still ? $video_still['url'] : ( $fotos ? $fotos[0]['url'] : '' );
                  ?>
-                 <button type="button" class="prod-thumb prod-thumb-video" data-video="<?php echo esc_url( $video['url'] ); ?>">
+                 <button type="button" class="prod-thumb prod-thumb-video" data-video="<?php echo esc_url( $video['url'] ); ?>" aria-label="Video bekijken">
                    <?php if ( $still ) : ?><img src="<?php echo esc_url( $still ); ?>" alt=""><?php endif; ?>
                    <span class="prod-thumb-play">
                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="12" viewBox="0 0 14 16" fill="#28121b"><path d="M14 8 0 16V0l14 8Z"/></svg>
@@ -303,7 +315,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
               $foto = is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : ( $rij['foto'] ? $assets . $rij['foto'] : '' );
             ?>
             <div class="weave-card<?php echo 1 === $i ? ' weave-card-sublimation' : ''; ?>" data-aos="fade-up" data-aos-delay="<?php echo esc_attr( sokkies_aos_stap( $i ) ); ?>">
-              <div class="weave-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php endif; ?></div>
+              <div class="weave-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ) ); ?>"><?php endif; ?></div>
               <div class="weave-body">
                 <span class="weave-tag<?php echo 1 === $i ? ' weave-tag-coral' : ''; ?>"><?php echo esc_html( $rij['tag'] ); ?></span>
                 <h5><?php echo esc_html( $rij['titel'] ); ?></h5>
@@ -395,7 +407,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
             ?>
             <div class="swiper-slide">
           <a href="<?php echo esc_url( $href ); ?>" class="collection-card">
-            <div class="collection-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( get_the_title( $type_id2 ) ); ?>"><?php endif; ?></div>
+            <div class="collection-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id2 ) ); ?>"><?php endif; ?></div>
             <div class="collection-card-foot">
               <div class="collection-info">
                 <span class="collection-name"><?php echo esc_html( get_the_title( $type_id2 ) ); ?></span>
@@ -479,7 +491,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
             echo sokkies_configurator_blok(); // phpcs:ignore WordPress.Security.EscapeOutput
             ?>
             <?php else : ?>
-            <img src="<?php echo esc_url( $design_foto ? $design_foto['url'] : $assets . 'configurator-demo-pdp.png' ); ?>" alt="Sok preview">
+            <img src="<?php echo esc_url( $design_foto ? $design_foto['url'] : $assets . 'configurator-demo-pdp.png' ); ?>" alt="<?php echo esc_attr( sokkies_alt( $design_foto, 'Sok preview' ) ); ?>">
             <?php endif; ?>
           </div>
           <a href="<?php echo esc_url( ! empty( $design_knop['url'] ) ? $design_knop['url'] : sokkies_url( '/configurator/' ) ); ?>" class="conf-preview-button"><?php echo esc_html( ! empty( $design_knop['title'] ) ? $design_knop['title'] : 'Zelf ontwerpen' ); ?></a>
@@ -498,7 +510,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
   
             <div class="usecases-cards-inner">
               <div class="usecase-card usecase-card-small">
-              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[0] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[0] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">
@@ -513,7 +525,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
               </div>
             </div>
             <div class="usecase-card">
-              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[1] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[1] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">
@@ -533,7 +545,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
           <div class="usecases-outer-right">
             <div class="usecases-cards-inner usecases-cards-reverse">
               <div class="usecase-card usecase-card-small">
-              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[2] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[2] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">
@@ -548,7 +560,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
               </div>
             </div>
             <div class="usecase-card">
-              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[3] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[3] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">
@@ -566,7 +578,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
 
             <div class="usecases-cards-inner">
               <div class="usecase-card usecase-card-small">
-              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[4] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-md"><?php $rij = ( $opt_uc ?: $std_usecases )[4] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">
@@ -581,7 +593,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
               </div>
             </div>
             <div class="usecase-card">
-              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[5] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?></div>
+              <div class="usecase-img usecase-img-lg"><?php $rij = ( $opt_uc ?: $std_usecases )[5] ?? null; $foto = $rij ? ( is_array( $rij['foto'] ?? null ) ? $rij['foto']['url'] : $assets . $rij['foto'] ) : ''; ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij ? sokkies_alt( $rij['foto'] ?? null, $rij['titel'] ?? '' ) : '' ); ?>"><?php endif; ?></div>
               <div class="usecase-body">
                 <h5><?php echo esc_html( $rij['titel'] ?? '' ); ?></h5><?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>
                 <!-- <span class="usecase-link">

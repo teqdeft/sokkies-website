@@ -27,7 +27,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
         $foto = ( $eigen && ! empty( $rij['foto'] ) ) ? $rij['foto']['url'] : '';
       ?>
       <div class="pt-dl-card">
-        <div class="pt-dl-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php else : ?><span class="pt-dl-ph">Image placeholder</span><?php endif; ?></div>
+        <div class="pt-dl-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_alt( $eigen ? ( $rij['foto'] ?? null ) : null, $rij['titel'] ) ); ?>"><?php else : ?><span class="pt-dl-ph">Image placeholder</span><?php endif; ?></div>
         <span class="pt-dl-tag"><?php echo esc_html( $rij['tag'] ); ?></span>
         <h3><?php echo esc_html( $rij['titel'] ); ?></h3>
         <p><?php echo esc_html( $rij['tekst'] ); ?></p>

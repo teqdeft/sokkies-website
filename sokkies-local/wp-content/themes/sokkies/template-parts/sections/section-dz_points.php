@@ -22,8 +22,8 @@ $standaard_punten = array(
   <div class="container">
     <div class="dz-points-inner">
       <div class="story-collage">
-        <img class="img-sm" src="<?php echo esc_url( $klein ? $klein['url'] : $assets . 'duur-img2.png' ); ?>" alt="">
-        <img class="img-lg" src="<?php echo esc_url( $groot ? $groot['url'] : $assets . 'duur-img3.png' ); ?>" alt="">
+        <img class="img-sm" src="<?php echo esc_url( $klein ? $klein['url'] : $assets . 'duur-img2.png' ); ?>" alt="<?php echo esc_attr( sokkies_alt( $klein ) ); ?>">
+        <img class="img-lg" src="<?php echo esc_url( $groot ? $groot['url'] : $assets . 'duur-img3.png' ); ?>" alt="<?php echo esc_attr( sokkies_alt( $groot ) ); ?>">
       </div>
       <div class="dz-points-text">
         <h2 data-aos="fade-up"><?php echo sokkies_kop( $titel ); ?></h2>

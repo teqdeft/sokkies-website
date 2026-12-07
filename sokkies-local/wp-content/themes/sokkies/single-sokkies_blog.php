@@ -189,7 +189,7 @@ $andere = get_posts( array(
 	        if ( is_wp_error( $ander_tags ) ) { $ander_tags = array(); }
         ?>
         <a href="<?php echo esc_url( get_permalink( $ander_id ) ); ?>" class="case-card">
-          <div class="case-card-img"><?php if ( $ander_foto ) : ?><img src="<?php echo esc_url( $ander_foto['url'] ); ?>" alt=""><?php endif; ?></div>
+          <div class="case-card-img"><?php if ( $ander_foto ) : ?><img src="<?php echo esc_url( $ander_foto['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $ander_foto ) ); ?>"><?php endif; ?></div>
           <div class="case-card-body">
             <?php if ( $ander_tags ) : ?>
             <div class="case-card-tags"><?php foreach ( $ander_tags as $tag ) : ?><span><?php echo esc_html( $tag ); ?></span><?php endforeach; ?></div>

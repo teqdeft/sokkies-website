@@ -29,7 +29,7 @@
                             ?>
                             <a href="<?php echo esc_url( $href ); ?>" class="prod-card">
                               <div class="prod-img-card">
-                                <?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( get_the_title( $type_id ) ); ?>"><?php endif; ?>
+                                <?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id ) ); ?>"><?php endif; ?>
                               </div>
                                 <div class="prod-name"><?php echo esc_html( get_the_title( $type_id ) ); ?></div>
                                 <?php if ( $prijs ) : ?><div class="prod-price">Vanaf <?php echo esc_html( $prijs ); ?> per paar</div><?php endif; ?>
@@ -55,7 +55,7 @@
                             ?>
                             <a href="<?php echo esc_url( $href ); ?>" class="type-item">
                               <div class="type-img">
-                                <?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt=""><?php endif; ?>
+                                <?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id ) ); ?>"><?php endif; ?>
                               </div>
                               <?php echo esc_html( $naam ); ?>
                             </a>

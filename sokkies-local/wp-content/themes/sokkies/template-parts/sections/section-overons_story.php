@@ -20,8 +20,10 @@ $assets = get_template_directory_uri() . '/assets/media/';
 $standaard_fotos = array( 'howit-img1.png', 'howit-img2.png', 'howit-img3.png', 'howit-img4.png' );
 
 $urls = array();
+// Alt per foto-URL uit de mediabibliotheek; de standaardfoto's blijven alt="".
+$foto_alts = array();
 foreach ( (array) $fotos as $f ) {
-	if ( ! empty( $f['url'] ) ) { $urls[] = $f['url']; }
+	if ( ! empty( $f['url'] ) ) { $urls[] = $f['url']; $foto_alts[ $f['url'] ] = sokkies_alt( $f ); }
 	if ( 4 === count( $urls ) ) { break; }
 }
 /* Aanvullen tot vier met de standaardfoto's, maar sla er een over als de
@@ -54,7 +56,7 @@ $tekst = preg_replace( '#<div[^>]*class="[^"]*story-collage[^"]*"[^>]*>\s*</div>
     <div class="overons-story-inner">
       <div class="story-collage">
         <?php foreach ( $collages[0] as $i => $url ) : ?>
-        <img class="<?php echo 0 === $i % 2 ? 'img-sm' : 'img-lg'; ?>" src="<?php echo esc_url( $url ); ?>" alt="">
+        <img class="<?php echo 0 === $i % 2 ? 'img-sm' : 'img-lg'; ?>" src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $foto_alts[ $url ] ?? '' ); ?>">
         <?php endforeach; ?>
       </div>
 
@@ -66,7 +68,7 @@ $tekst = preg_replace( '#<div[^>]*class="[^"]*story-collage[^"]*"[^>]*>\s*</div>
 
         <div class="story-collage story-collage-right">
           <?php foreach ( $collages[1] as $i => $url ) : ?>
-          <img class="<?php echo 0 === $i % 2 ? 'img-sm' : 'img-lg'; ?>" src="<?php echo esc_url( $url ); ?>" alt="">
+          <img class="<?php echo 0 === $i % 2 ? 'img-sm' : 'img-lg'; ?>" src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $foto_alts[ $url ] ?? '' ); ?>">
           <?php endforeach; ?>
         </div>
       </div>

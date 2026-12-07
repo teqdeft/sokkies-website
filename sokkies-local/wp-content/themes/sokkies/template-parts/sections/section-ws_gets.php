@@ -19,7 +19,9 @@ $standaard_punten = array(
 $punten = $eigen ? array_column( $eigen, 'tekst' ) : $standaard_punten;
 $standaard_fotos = array( 'ws-get-img1.png', 'ws-get-img2.png', 'ws-get-img3.png', 'ws-get-img4.png' );
 $urls = array();
-if ( $fotos ) { foreach ( $fotos as $f ) { $urls[] = $f['url']; } }
+// Alt per foto-URL uit de mediabibliotheek; de standaardfoto's blijven alt="".
+$foto_alts = array();
+if ( $fotos ) { foreach ( $fotos as $f ) { $urls[] = $f['url']; $foto_alts[ $f['url'] ] = sokkies_alt( $f ); } }
 else { foreach ( $standaard_fotos as $b ) { $urls[] = $assets . $b; } }
 ?>
 <section class="ws-gets">
@@ -39,12 +41,12 @@ else { foreach ( $standaard_fotos as $b ) { $urls[] = $assets . $b; } }
       </div>
       <div class="ws-gets-imgs">
         <div class="ws-gets-imgcol">
-          <?php if ( isset( $urls[0] ) ) : ?><img src="<?php echo esc_url( $urls[0] ); ?>" alt=""><?php endif; ?>
-          <?php if ( isset( $urls[2] ) ) : ?><img src="<?php echo esc_url( $urls[2] ); ?>" alt=""><?php endif; ?>
+          <?php if ( isset( $urls[0] ) ) : ?><img src="<?php echo esc_url( $urls[0] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[0] ] ?? '' ); ?>"><?php endif; ?>
+          <?php if ( isset( $urls[2] ) ) : ?><img src="<?php echo esc_url( $urls[2] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[2] ] ?? '' ); ?>"><?php endif; ?>
         </div>
         <div class="ws-gets-imgcol ws-gets-imgcol-offset">
-          <?php if ( isset( $urls[1] ) ) : ?><img src="<?php echo esc_url( $urls[1] ); ?>" alt=""><?php endif; ?>
-          <?php if ( isset( $urls[3] ) ) : ?><img src="<?php echo esc_url( $urls[3] ); ?>" alt=""><?php endif; ?>
+          <?php if ( isset( $urls[1] ) ) : ?><img src="<?php echo esc_url( $urls[1] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[1] ] ?? '' ); ?>"><?php endif; ?>
+          <?php if ( isset( $urls[3] ) ) : ?><img src="<?php echo esc_url( $urls[3] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[3] ] ?? '' ); ?>"><?php endif; ?>
         </div>
       </div>
     </div>

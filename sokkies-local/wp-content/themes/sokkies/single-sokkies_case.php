@@ -20,12 +20,15 @@ $assets    = get_template_directory_uri() . '/assets/media/';
 
 // Story-kolommen: gallery of de drie kaartfoto's; kolom N start een foto verder.
 $story_urls = array();
+// Alt per foto: mediabibliotheek, anders de casetitel (zoals het was).
+$story_alts = array();
+$case_naam  = wp_strip_all_tags( get_the_title() );
 if ( $story ) {
-	foreach ( $story as $foto ) { $story_urls[] = $foto['url']; }
+	foreach ( $story as $foto ) { $story_urls[] = $foto['url']; $story_alts[] = sokkies_alt( $foto, $case_naam ); }
 } else {
 	foreach ( array( 'foto_groot', 'foto_klein_1', 'foto_klein_2' ) as $veld ) {
 		$foto = get_field( $veld, $case_id );
-		if ( $foto ) { $story_urls[] = $foto['url']; }
+		if ( $foto ) { $story_urls[] = $foto['url']; $story_alts[] = sokkies_alt( $foto, $case_naam ); }
 	}
 }
 ?>
@@ -78,8 +81,8 @@ if ( $story ) {
       ob_start();
       ?>
       <div class="case-story-fotos">
-        <?php foreach ( array_slice( $story_urls, 0, 3 ) as $story_url ) : ?>
-        <img src="<?php echo esc_url( $story_url ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy">
+        <?php foreach ( array_slice( $story_urls, 0, 3 ) as $si => $story_url ) : ?>
+        <img src="<?php echo esc_url( $story_url ); ?>" alt="<?php echo esc_attr( $story_alts[ $si ] ); ?>" loading="lazy">
         <?php endforeach; ?>
       </div>
       <?php
@@ -121,7 +124,7 @@ if ( $story ) {
               <div class="swiper v-swiper v-swiper-<?php echo (int) ( $k + 1 ); ?>">
                 <div class="swiper-wrapper">
                   <?php for ( $i = 0; $i < max( 3, $n ); $i++ ) : ?>
-                  <div class="swiper-slide"><img src="<?php echo esc_url( $story_urls[ ( $i + $k ) % $n ] ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>"></div>
+                  <div class="swiper-slide"><img src="<?php echo esc_url( $story_urls[ ( $i + $k ) % $n ] ); ?>" alt="<?php echo esc_attr( $story_alts[ ( $i + $k ) % $n ] ); ?>"></div>
                   <?php endfor; ?>
                 </div>
               </div>
@@ -159,7 +162,7 @@ if ( $story ) {
         <h2>Het resultaat in beeld</h2>
         <div class="case-result-grid">
           <?php foreach ( array_slice( $resultaat, 0, 3 ) as $foto ) : ?>
-          <img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( $foto['alt'] ); ?>">
+          <img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, $case_naam ) ); ?>">
           <?php endforeach; ?>
         </div>
 
@@ -199,7 +202,7 @@ if ( $story ) {
             );
           ?>
           <a href="<?php echo esc_url( get_permalink( $ander_id ) ); ?>" class="case-card">
-            <div class="case-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt=""><?php endif; ?></div>
+            <div class="case-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, wp_strip_all_tags( get_the_title( $ander_id ) ) ) ); ?>"><?php endif; ?></div>
             <div class="case-card-body">
               <?php if ( $tags ) : ?>
               <div class="case-card-tags"><?php foreach ( $tags as $tag ) : ?><span><?php echo esc_html( $tag ); ?></span><?php endforeach; ?></div>

@@ -24,7 +24,7 @@ $standaard = array(
     <div class="usecases-grid">
       <?php if ( $rijen ) : foreach ( $rijen as $i => $rij ) : ?>
       <div class="usecase-card" data-aos="fade-up" data-aos-delay="<?php echo (int) sokkies_aos_stap( $i ); ?>">
-        <div class="usecase-img"><?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php endif; ?></div>
+        <div class="usecase-img"><?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $rij['foto'], $rij['titel'] ) ); ?>"><?php endif; ?></div>
         <div class="usecase-body">
           <h5><?php echo esc_html( $rij['titel'] ); ?></h5>
           <?php if ( ! empty( $rij['tekst'] ) ) : ?><p><?php echo esc_html( $rij['tekst'] ); ?></p><?php endif; ?>

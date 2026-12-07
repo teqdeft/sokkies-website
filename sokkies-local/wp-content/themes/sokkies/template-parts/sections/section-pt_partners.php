@@ -36,7 +36,7 @@ foreach ( $logo_ids as $logo_id ) {
     <?php endif; ?>
     <div class="pt-partners-grid">
       <?php foreach ( $kaarten as $kaart ) : $logo = get_the_post_thumbnail_url( $kaart['id'], 'full' ); if ( ! $logo ) { continue; } ?>
-      <div class="pt-partner-card" data-cat="<?php echo esc_attr( $kaart['term'] ? $kaart['term']->slug : '' ); ?>"><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_the_title( $kaart['id'] ) ); ?>"></div>
+      <div class="pt-partner-card" data-cat="<?php echo esc_attr( $kaart['term'] ? $kaart['term']->slug : '' ); ?>"><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $kaart['id'] ) ); ?>"></div>
       <?php endforeach; ?>
     </div>
   </div>

@@ -39,7 +39,7 @@ $type_ids = array_slice( $type_ids, 0, 4 );
         <div class="collection-img">
           <?php echo sokkies_badges_html( $type_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapet zelf ?>
           <?php if ( $foto ) : ?>
-          <img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( get_the_title( $type_id ) ); ?>">
+          <img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id ) ); ?>">
           <?php endif; ?>
         </div>
         <div class="collection-card-foot">

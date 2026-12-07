@@ -28,7 +28,7 @@ $min_afname = sokkies_minimale_afname();
         $foto         = get_the_post_thumbnail_url( $type_id, 'large' );
       ?>
       <a href="<?php echo esc_url( $href ); ?>" class="type-card">
-        <div class="type-card-img"><?php echo sokkies_badges_html( $type_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapet zelf ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( get_the_title( $type_id ) ); ?>"><?php endif; ?></div>
+        <div class="type-card-img"><?php echo sokkies_badges_html( $type_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapet zelf ?><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $type_id ) ); ?>"><?php endif; ?></div>
         <div class="type-card-content">
             <h3><?php echo esc_html( get_the_title( $type_id ) ); ?></h3>
             <p><?php echo esc_html( $beschrijving ); ?></p>

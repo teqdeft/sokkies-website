@@ -662,6 +662,54 @@ function sokkies_url_taal( $pad = '/' ) {
 }
 
 /**
+ * De alt-tekst van een afbeelding uit de mediabibliotheek, met een terugval.
+ *
+ * Melding Rick, 2026-12-07: de templates zetten overal een eigen alt (de titel
+ * van het soktype, een vast woord of niets) en negeerden wat er in de
+ * mediabibliotheek bij de afbeelding is ingevuld. De regel is nu op elke plek
+ * dezelfde: de alt uit de mediabibliotheek wint, en pas als die leeg is geldt
+ * de terugval. Bij soktypes is dat de naam van het soktype, bij cases de
+ * casetitel en bij kaarten met een eigen titel (use cases, downloads) die
+ * titel. Echte decoratie (doodles, iconen naast een label, de kaartjes in het
+ * offerteformulier) houdt alt="" en loopt hier niet langs.
+ *
+ * $beeld mag een ACF-afbeeldingsarray zijn (return_format array, met 'alt' of
+ * 'ID'), een bijlage-ID, of iets anders (een pad naar een themabestand) - dan
+ * is er geen mediabibliotheek en komt de terugval terug.
+ *
+ * De vertalingen lopen via TranslatePress: die vertaalt het alt-attribuut
+ * (SEO Pack) net als zichtbare tekst.
+ */
+function sokkies_alt( $beeld, $terugval = '' ) {
+	$alt = '';
+	if ( is_array( $beeld ) ) {
+		if ( isset( $beeld['alt'] ) && '' !== trim( (string) $beeld['alt'] ) ) {
+			$alt = $beeld['alt'];
+		} elseif ( ! empty( $beeld['ID'] ) ) {
+			$alt = get_post_meta( (int) $beeld['ID'], '_wp_attachment_image_alt', true );
+		} elseif ( ! empty( $beeld['id'] ) ) {
+			$alt = get_post_meta( (int) $beeld['id'], '_wp_attachment_image_alt', true );
+		}
+	} elseif ( is_numeric( $beeld ) && (int) $beeld > 0 ) {
+		$alt = get_post_meta( (int) $beeld, '_wp_attachment_image_alt', true );
+	}
+	$alt = trim( wp_strip_all_tags( (string) $alt ) );
+	return '' !== $alt ? $alt : (string) $terugval;
+}
+
+/**
+ * De alt van de uitgelichte afbeelding van een post (soktypes, cases, merklogo's).
+ * Zonder alt in de mediabibliotheek: de titel van de post, tenzij er een andere
+ * terugval wordt meegegeven ('' voor een decoratieve plek).
+ */
+function sokkies_uitgelicht_alt( $post_id, $terugval = null ) {
+	if ( null === $terugval ) {
+		$terugval = wp_strip_all_tags( get_the_title( $post_id ) );
+	}
+	return sokkies_alt( (int) get_post_thumbnail_id( $post_id ), $terugval );
+}
+
+/**
  * Chunk 3: pagina's bewerken als pure sectie-builder — Gutenberg uit voor
  * pages (het ACF-veld 'Secties' ís de editor; design blijft in code).
  */

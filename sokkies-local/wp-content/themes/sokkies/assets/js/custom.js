@@ -663,8 +663,12 @@
       const thumbs = document.querySelectorAll('.prod-thumb');
       if (main && thumbs.length) {
         thumbs.forEach(t => t.addEventListener('click', () => {
-          thumbs.forEach(x => x.classList.remove('is-active'));
+          thumbs.forEach(x => {
+            x.classList.remove('is-active');
+            x.removeAttribute('aria-current');
+          });
           t.classList.add('is-active');
+          t.setAttribute('aria-current', 'true');
           // WP-uitbreiding: een thumb met data-video speelt de video in het
           // grote vak; een fotothumb herstelt de afbeelding.
           const box = main.parentElement;
@@ -682,7 +686,14 @@
           } else {
             main.style.display = '';
             const img = t.querySelector('img');
-            if (img) main.src = img.src;
+            // De alt gaat mee (melding Rick, 2026-12-07). We lezen hem van de
+            // miniatuur en niet uit een data-attribuut: TranslatePress vertaalt
+            // alt wel en data-* niet, dus zo krijgt #prodMain in elke taal de
+            // vertaalde tekst.
+            if (img) {
+              main.src = img.src;
+              main.alt = img.alt;
+            }
           }
         }));
       }

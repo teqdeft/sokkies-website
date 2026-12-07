@@ -55,7 +55,7 @@ $kop = trim( (string) get_sub_field( 'titel' ) );
         }
       ?>
       <div class="dl-card" data-aos="fade-up" data-aos-delay="<?php echo (int) sokkies_aos_stap( $teller ); ?>">
-        <div class="dl-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php else : ?><span class="dl-ph">Image placeholder</span><?php endif; ?></div>
+        <div class="dl-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, $rij['titel'] ) ); ?>"><?php else : ?><span class="dl-ph">Image placeholder</span><?php endif; ?></div>
         <div class="dl-card-body">
           <h3><?php echo esc_html( $rij['titel'] ); ?></h3>
           <p><?php echo esc_html( $rij['tekst'] ); ?></p>

@@ -12,7 +12,9 @@ $link_label = ! empty( $link['title'] ) ? $link['title'] : 'Lees over onze duurz
 $assets = get_template_directory_uri() . '/assets/media/';
 $standaard_fotos = array( 'sustain-img1.png', 'sustain-img2.png', 'sustain-img3.png' );
 $urls = array();
-if ( $fotos ) { foreach ( $fotos as $f ) { $urls[] = $f['url']; } }
+// Alt per foto-URL uit de mediabibliotheek; de standaardfoto's blijven alt="".
+$foto_alts = array();
+if ( $fotos ) { foreach ( $fotos as $f ) { $urls[] = $f['url']; $foto_alts[ $f['url'] ] = sokkies_alt( $f ); } }
 else { foreach ( $standaard_fotos as $b ) { $urls[] = $assets . $b; } }
 ?>
 <section class="overons-duurz">
@@ -21,10 +23,10 @@ else { foreach ( $standaard_fotos as $b ) { $urls[] = $assets . $b; } }
     <h2 data-aos="fade-up"><?php echo sokkies_kop( $titel ); ?></h2>
     <div class="duurz-inner">
       <div class="duurz-collage">
-        <?php if ( isset( $urls[0] ) ) : ?><img class="img-lg" src="<?php echo esc_url( $urls[0] ); ?>" alt=""><?php endif; ?>
+        <?php if ( isset( $urls[0] ) ) : ?><img class="img-lg" src="<?php echo esc_url( $urls[0] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[0] ] ?? '' ); ?>"><?php endif; ?>
         <div class="duurz-collage-col">
-          <?php if ( isset( $urls[1] ) ) : ?><img class="img-sm" src="<?php echo esc_url( $urls[1] ); ?>" alt=""><?php endif; ?>
-          <?php if ( isset( $urls[2] ) ) : ?><img class="img-sm" src="<?php echo esc_url( $urls[2] ); ?>" alt=""><?php endif; ?>
+          <?php if ( isset( $urls[1] ) ) : ?><img class="img-sm" src="<?php echo esc_url( $urls[1] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[1] ] ?? '' ); ?>"><?php endif; ?>
+          <?php if ( isset( $urls[2] ) ) : ?><img class="img-sm" src="<?php echo esc_url( $urls[2] ); ?>" alt="<?php echo esc_attr( $foto_alts[ $urls[2] ] ?? '' ); ?>"><?php endif; ?>
         </div>
       </div>
       <div class="duurz-text">

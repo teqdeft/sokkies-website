@@ -55,7 +55,7 @@ foreach ( $case_ids as $case_id ) {
         $ondertitel = get_field( 'kaart_ondertitel', $case_id );
       ?>
       <a href="<?php echo esc_url( $href ); ?>" class="case-card" data-type="<?php echo esc_attr( $kaart['type'] ? $kaart['type']->slug : '' ); ?>" data-branche="<?php echo esc_attr( $kaart['branche'] ? $kaart['branche']->slug : '' ); ?>">
-        <div class="case-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt=""><?php endif; ?></div>
+        <div class="case-card-img"><?php if ( $foto ) : ?><img src="<?php echo esc_url( $foto['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, wp_strip_all_tags( get_the_title( $case_id ) ) ) ); ?>"><?php endif; ?></div>
         <div class="case-card-body">
           <?php if ( $kaart['type'] || $kaart['branche'] ) : ?>
           <div class="case-card-tags"><?php if ( $kaart['type'] ) : ?><span><?php echo esc_html( $kaart['type']->name ); ?></span><?php endif; ?><?php if ( $kaart['branche'] ) : ?><span><?php echo esc_html( $kaart['branche']->name ); ?></span><?php endif; ?></div>

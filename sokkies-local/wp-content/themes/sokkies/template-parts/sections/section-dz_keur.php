@@ -21,7 +21,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
         $logo = $eigen ? ( ! empty( $rij['logo'] ) ? $rij['logo']['url'] : '' ) : $assets . $rij['bestand'];
       ?>
       <div class="dz-keur-card">
-        <?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php endif; ?>
+        <?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( sokkies_alt( $eigen ? ( $rij['logo'] ?? null ) : null, $rij['titel'] ) ); ?>"><?php endif; ?>
         <h3><?php echo esc_html( $rij['titel'] ); ?></h3>
         <p><?php echo esc_html( $rij['tekst'] ); ?></p>
       </div>
@@ -54,7 +54,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
         ?>
         <li<?php echo $donker ? ' class="is-donker"' : ''; ?>>
           <?php if ( $link ) : ?><a href="<?php echo esc_url( $link['url'] ); ?>"<?php echo ! empty( $link['target'] ) ? ' target="' . esc_attr( $link['target'] ) . '" rel="noopener"' : ''; ?>><?php endif; ?>
-          <img src="<?php echo esc_url( $rij['logo']['url'] ); ?>" alt="<?php echo esc_attr( $naam ); ?>" loading="lazy">
+          <img src="<?php echo esc_url( $rij['logo']['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $rij['logo'], $naam ) ); ?>" loading="lazy">
           <?php if ( $link ) : ?></a><?php endif; ?>
         </li>
         <?php endforeach; ?>

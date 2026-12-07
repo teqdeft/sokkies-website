@@ -22,7 +22,7 @@ $klassen = array( 'standaard' => '', 'beige' => ' brands-beige', 'inner' => ' br
       <div class="swiper-wrapper">
       <?php foreach ( $logo_ids as $logo_id ) : $logo = get_the_post_thumbnail_url( $logo_id, 'full' ); if ( ! $logo ) { continue; } ?>
       <div class="swiper-slide brand-logo-items">
-        <img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_the_title( $logo_id ) ); ?>">
+        <img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( sokkies_uitgelicht_alt( $logo_id ) ); ?>">
       </div>
       <?php endforeach; ?>
       </div>

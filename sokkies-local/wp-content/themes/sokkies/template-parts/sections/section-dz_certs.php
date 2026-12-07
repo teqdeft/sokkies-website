@@ -97,7 +97,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
           $is_logo = $eigen && ! empty( $rij['foto_logo'] );
           ?>
           <?php if ( $heeft_foto ) : ?>
-          <div class="dz-pane-img<?php echo $is_logo ? ' is-logo' : ''; ?>"><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $rij['label'] ) ); ?>"></div>
+          <div class="dz-pane-img<?php echo $is_logo ? ' is-logo' : ''; ?>"><img src="<?php echo esc_url( $foto ); ?>" alt="<?php echo esc_attr( sokkies_alt( $eigen ? ( $rij['foto'] ?? null ) : null, wp_strip_all_tags( $rij['label'] ) ) ); ?>"></div>
           <?php endif; ?>
         </div>
         <?php endforeach; ?>

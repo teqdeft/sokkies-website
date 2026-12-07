@@ -29,7 +29,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
         <?php foreach ( $rijen as $i => $rij ) : ?>
         <div class="swiper-slide">
           <div class="step-card">
-            <div class="step-card-img"><?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php else : ?><span class="step-card-ph">Image placeholder</span><?php endif; ?></div>
+            <div class="step-card-img"><?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $rij['foto'], $rij['titel'] ) ); ?>"><?php else : ?><span class="step-card-ph">Image placeholder</span><?php endif; ?></div>
             <div class="step-card-body">
               <span class="step-card-num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
               <div>

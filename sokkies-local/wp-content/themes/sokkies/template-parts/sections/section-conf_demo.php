@@ -33,7 +33,7 @@ if ( ! $rijen ) { $rijen = $standaard; }
         <?php if ( $blok ) : ?>
         <?php echo $blok; // phpcs:ignore WordPress.Security.EscapeOutput ?>
         <?php else : ?>
-        <img src="<?php echo esc_url( $foto ? $foto['url'] : $assets . 'configurator-demo.png' ); ?>" alt="Sok preview">
+        <img src="<?php echo esc_url( $foto ? $foto['url'] : $assets . 'configurator-demo.png' ); ?>" alt="<?php echo esc_attr( sokkies_alt( $foto, 'Sok preview' ) ); ?>">
         <?php endif; ?>
       </div>
     </div>

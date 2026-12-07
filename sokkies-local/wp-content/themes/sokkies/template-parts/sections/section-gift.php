@@ -30,7 +30,7 @@ $extra_class = ! empty( $args['class'] ) ? ' ' . esc_attr( $args['class'] ) : ''
       <?php if ( $rijen ) : foreach ( $rijen as $i => $rij ) : ?>
       <div class="gift-card" data-aos="fade-up" data-aos-delay="<?php echo (int) sokkies_aos_stap( $i ); ?>">
         <div class="gift-img">
-          <?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( $rij['titel'] ); ?>"><?php endif; ?>
+          <?php if ( ! empty( $rij['foto'] ) ) : ?><img src="<?php echo esc_url( $rij['foto']['url'] ); ?>" alt="<?php echo esc_attr( sokkies_alt( $rij['foto'], $rij['titel'] ) ); ?>"><?php endif; ?>
         </div>
         <div class="gift-body">
           <h3><?php echo esc_html( $rij['titel'] ); ?></h3>
