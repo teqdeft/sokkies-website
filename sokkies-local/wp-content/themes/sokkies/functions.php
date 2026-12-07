@@ -630,6 +630,38 @@ function sokkies_url( $pad = '/' ) {
 }
 
 /**
+ * Hetzelfde adres als sokkies_url(), maar AL omgezet naar de taal van de
+ * huidige pagina: voorvoegsel én vertaalde slug (/de/angebot/, /en/quote/).
+ *
+ * ALLEEN VOOR LINKS IN EEN data-no-translation-BLOK. sokkies_url() rekent
+ * erop dat TranslatePress de link bij het renderen omzet; binnen zo'n blok
+ * doet hij dat niet, en dan blijft er een kale /offerte/ staan. Die stuurt
+ * TranslatePress door naar een taal naar keuze van de browser - Nederlandse,
+ * Belgische en Duitse bezoekers belandden zo op /en/quote/ (melding klant,
+ * 2026-12-07; ontstaan in 3a575835, waar deze link van home_url() naar
+ * sokkies_url() ging).
+ *
+ * Zonder TranslatePress of buiten een taalcontext (CLI, REST) valt hij terug
+ * op sokkies_url(). Het derde argument '' voorkomt dat TranslatePress zijn
+ * interne #TRPLINKPROCESSED-merkteken aan de URL hangt: in een blok dat hij
+ * niet nabewerkt zou dat merkteken in de href blijven staan.
+ */
+function sokkies_url_taal( $pad = '/' ) {
+	$url = sokkies_url( $pad );
+	global $TRP_LANGUAGE;
+	if ( empty( $TRP_LANGUAGE ) || ! class_exists( 'TRP_Translate_Press' ) ) {
+		return $url;
+	}
+	$trp       = TRP_Translate_Press::get_trp_instance();
+	$converter = $trp ? $trp->get_component( 'url_converter' ) : null;
+	if ( ! $converter ) {
+		return $url;
+	}
+	$omgezet = $converter->get_url_for_language( $TRP_LANGUAGE, $url, '' );
+	return $omgezet ? $omgezet : $url;
+}
+
+/**
  * Chunk 3: pagina's bewerken als pure sectie-builder — Gutenberg uit voor
  * pages (het ACF-veld 'Secties' ís de editor; design blijft in code).
  */

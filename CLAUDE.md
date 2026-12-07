@@ -7772,3 +7772,62 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   tijdelijk op "Übrigens: ..." gezet -> /de/ toonde nog steeds "USt-IdNr.:".
   Daarna teruggezet (status 2). Ook: /de/ met ingevulde USt-IdNr. toont het
   DE-nummer; 390 op /fr/ = drie blokken, span inline, 0 h-scroll.
+
+  "VRAAG DIT ONTWERP AAN" STUURDE NAAR HET ENGELSE FORMULIER (2026-12-07,
+  melding klant per mail). De knop in de configurator (collectiepagina's en
+  /configurator/, alle talen) linkte naar https://sokkies.com/offerte/ zonder
+  taal, en TranslatePress stuurde dat door naar /en/quote/. Nederlandse,
+  Belgische en Duitse bezoekers kwamen dus op het Engelse formulier.
+  EIGEN FOUT, en zo ontstaan: commit 3a575835 (2026-11-25) zette alle
+  hardgecodeerde links van home_url() om naar sokkies_url(), dat bewust GEEN
+  taal meegeeft omdat TranslatePress de link bij het renderen omzet. Deze knop
+  staat echter in het data-no-translation-blok van de configurator
+  (.expivi-options), en daar zet TranslatePress niets om. Bij die ronde is wel
+  gecontroleerd of de links goed uitkwamen, maar niet of er één binnen zo'n
+  blok stond.
+  FIX: nieuwe helper sokkies_url_taal( $pad ) in functions.php, direct onder
+  sokkies_url(). Hij zet het adres serverzijdig om met de URL-converter van
+  TranslatePress (get_url_for_language met de huidige $TRP_LANGUAGE), dus
+  inclusief vertaalde slug. Derde argument '' zodat er geen #TRPLINKPROCESSED
+  in de href belandt. Zonder TranslatePress of taalcontext valt hij terug op
+  sokkies_url(). configurator.php gebruikt hem met een function_exists-guard,
+  want het is een mu-plugin die vóór het thema laadt.
+  REGEL VOOR DE VOLGENDE: binnen een data-no-translation-blok altijd
+  sokkies_url_taal(), daarbuiten sokkies_url(). Nagelopen: de configuratorknop
+  was de ENIGE sokkies_url()-link binnen zo'n blok (de overige blokken zijn
+  tekstspans, taalvlaggen en de bedankreferentie).
+  GEVERIFIEERD lokaal: de knop wijst nu naar /nl/offerte/, /be/offerte/,
+  /en/quote/, /de/angebot/ en /fr/votre-devis/ (configurator in vijf talen en
+  kerstsokken in nl/de/en), alle vijf de doelen geven direct 200 met het
+  formulier. Volledige route in de browser op /de/konfigurator/: PDF gemaakt,
+  geland op /de/angebot/, ontwerp in het uploadveld en de Duitse melding "Ihr
+  Entwurf aus dem Konfigurator wurde hinzugefügt." De PDF-route via
+  sessionStorage werkt dus ongewijzigd (zelfde origin, alleen het pad is
+  anders). Alleen de href is veranderd, geen markup of CSS, dus geen
+  layoutcontrole op 390 nodig.
+
+  TRANSLATEPRESS: "TABEL BESTAAT NIET" EN AUTOMATISCHE VERTALING UIT
+  (2026-12-07, zelfde mail). De Error Manager op live meldde drie keer een
+  ontbrekende tabel: gettext_fr_fr (01-12 05:19), dictionary_nl_nl_en_gb
+  (18-11 07:11, strings van de configurator via admin-ajax) en gettext_nl_nl
+  (16-11 12:57, op het CSP-meldingeneindpunt). Bij zo'n fout zet
+  TranslatePress de automatische vertaling ZELF uit
+  (class-error-manager.php r60-73: machine-translation -> 'no' in
+  trp_machine_translation_settings) en dat blijft zo tot iemand hem met de hand
+  weer aanzet.
+  ER IS GEEN VERTAALWERK VERLOREN: live vertaalt nl->en/fr/de gewoon
+  (gemeten 2026-12-07 op de homepage en de offertepagina in alle drie de
+  talen), dus de dictionary-tabellen bestaan daar en zijn gevuld. Lokaal
+  bestaan alle drie de tabellen ook. Het ging om momentopnames.
+  WAAROM ZE OP DIE MOMENTEN ONTBRAKEN IS NIET VASTGESTELD. Wat het zou
+  verklaren: de database wordt op dat moment overgezet (WP Migrate DB vervangt
+  tabellen tijdens een migratie), en een verzoek dat precies dan binnenkomt
+  vindt de tabel niet. Navragen of er op die tijdstippen een sync liep.
+  HERSTEL OP LIVE (wp-admin, niet vanaf deze machine te doen): eerst een
+  databaseback-up, dan Instellingen > TranslatePress > Algemeen één keer
+  opslaan - sanitize_settings() draait check_table() en
+  check_gettext_table() voor elke taal (class-settings.php r367-374), dus een
+  tabel die echt ontbreekt wordt aangemaakt en bestaande tabellen blijven
+  ongemoeid - en daarna Automatische vertaling weer aanzetten. Dat laatste
+  wist ook de melding in de Error Manager
+  (clear_disable_machine_translation_notification_from_db).

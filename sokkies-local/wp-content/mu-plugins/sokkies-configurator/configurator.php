@@ -456,7 +456,16 @@ function sokkies_configurator_blok( $klasse = '' ) {
 	           de opmaak in configurator.css zijn ongemoeid. Terugzetten is dus
 	           deze ene regel markup. */
 	        ?>
-	        <a href="<?php echo esc_url( sokkies_url( '/offerte/' ) ); ?>" class="btn btn-primary" data-sokkies-offerte><?php echo esc_html( $t['knopOfferte'] ); ?></a>
+	        <?php
+	        /* sokkies_url_taal() EN NIET sokkies_url(): deze knop staat in het
+	           data-no-translation-blok hierboven, dus TranslatePress zet zijn
+	           link niet om. Een kale /offerte/ stuurde Nederlandse, Belgische
+	           en Duitse bezoekers naar /en/quote/ (melding klant, 2026-12-07).
+	           Het adres komt nu al in de taal van de pagina uit de server.
+	           knop.js leest deze href na het maken van de PDF, dus die route
+	           volgt vanzelf mee. */
+	        ?>
+	        <a href="<?php echo esc_url( function_exists( 'sokkies_url_taal' ) ? sokkies_url_taal( '/offerte/' ) : sokkies_url( '/offerte/' ) ); ?>" class="btn btn-primary" data-sokkies-offerte><?php echo esc_html( $t['knopOfferte'] ); ?></a>
 	      </div>
 	    </div>
 	  </div>
