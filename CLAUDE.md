@@ -7912,3 +7912,39 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   CMS-instelling van november.
   NIET GETEST: een echte inzending. De Zapier-feed staat actief en zou naar de
   live Zap sturen.
+
+  SAMPLEFORMULIER KRIJGT DEZELFDE STAP 1 (2026-12-08, vraag klant: "dezelfde
+  structuur meteen ook voor het sampleformulier?"). Vier bestsellers + "Toon
+  alle soorten", dichtklappen na een keuze met Wijzig, en ?soort= vanaf de
+  productpagina (beide sampleknoppen daar: "Vraag een sample aan" en de
+  stickybalk "Sample aanvraag", via de nieuwe sokkies_sample_link()).
+  CODE: sokkies_offerte_soortkaarten( $veld ) en sokkies_offerte_voorselectie(
+  $veld ) werken nu PER VELD (cache op formId_veldId) en beide filters
+  (gform_pre_render en de markupfilter op prio 30) draaien op
+  sokkies_form_eigen_opmaak() in plaats van sokkies_is_offerte(). De JS en
+  de CSS waren al generiek; alleen de afstand naar de kop "Jouw gegevens"
+  (of-kop) kreeg dezelfde 50px als "Aantal paar" op de offerte.
+  TERUGVAL OP NAAM, en dat is de kern: een koppeling ("Keuze in de
+  formulieren") telt alleen als die keuze in DIT veld bestaat. Anders wordt
+  het soktype op naam gezocht (sokkies_soktype_zelfde op titel en korte naam),
+  alleen tussen keuzes waar geen ander soktype vast aan hangt, en alleen bij
+  precies één treffer. Reden: de code deployt eerder dan de database. Zonder
+  terugval waren Antislip en Yoga & pilates in die tussentijd van het
+  sampleformulier verdwenen, want hun koppeling wijst naar de samengevoegde
+  keuze die daar nog niet bestaat. Nagemeten met het sampleveld van VÓÓR de
+  wijziging: Yoga & pilates en Antislip staan er dan als twee losse kaartjes,
+  Zorg ontbreekt (die keuze bestaat daar niet).
+  DATABASE (lokaal gedaan, back-up scratchpad backup-form-32.json): in
+  "Sample — website" twee keuzes ACHTERAAN, zelfde waarden als de offerte:
+  "Anti-slip / yoga & pilates" (1.13) en "Zorg" (1.14). Bestaande ids
+  ongewijzigd, validationPlacement bleef 'below'. Het sampleformulier heeft
+  ook een actieve Zapier-feed (feed 7), dus Stefan krijgt dezelfde twee
+  nieuwe waarden ook uit dit formulier.
+  GEVERIFIEERD lokaal: koud 4 kaartjes + "Toon alle soorten (11)", alles 11 +
+  tussenkop, gekozen (Kerstsokken/Sportsokken/Zorgsokken met foto), Wijzig,
+  dezelfde kaart nog eens aanklikken laat hem staan; vanaf kerstsokken de
+  beige regel "Gekozen op de productpagina" (ook als er al een andere keuze
+  in sessionStorage stond); proefblok "Ik wil toch een ontwerp" opent nog,
+  adresrij ongewijzigd; 1440 50px naar "Jouw gegevens" in elke stand, 390
+  kaart 350x92 met korte "Wijzig", geen h-scroll; en/de/fr eigen teksten;
+  offerte ongewijzigd (11 kaartjes, 4 boven). Geen echte inzending (Zapier).

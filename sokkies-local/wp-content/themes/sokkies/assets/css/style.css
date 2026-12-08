@@ -10708,10 +10708,13 @@ main.contact{
   /* In het ontwerp staat "Aantal paar" 50px onder de soortkeuze, in elke
      stand (knop, dichtgeklapte regel of alle kaartjes). Dat was 22 + 45 =
      67: de 45 is de lucht die het oude ontwerp onder de kaartjes had. Alleen
-     als de nieuwe stap 1 actief is, dus het sampleformulier blijft gelijk.
-     Specifieker dan de bandregels op .of-aantal, dus één regel voor alle
-     breedtes. */
-  .quote-card .of-soktypes.of-soort-js + .gfield.of-aantal{ margin-top:28px; }
+     als de nieuwe stap 1 actief is. Specifieker dan de bandregels op
+     .of-aantal, dus één regel voor alle breedtes.
+     Op het sampleformulier volgt de kop "Jouw gegevens" (of-kop, zonder eigen
+     bovenmarge); die krijgt dezelfde 50px, anders plakt hij met 22px onder
+     de knop "Toon alle soorten". */
+  .quote-card .of-soktypes.of-soort-js + .gfield.of-aantal,
+  .quote-card .of-soktypes.of-soort-js + .gfield.of-kop{ margin-top:28px; }
 
   /* knoppen onderaan elke stap */
   /* gap 20px = .quote-actions-right uit het ontwerp (Overslaan naast Volgende). */

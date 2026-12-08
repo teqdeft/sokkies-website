@@ -2419,51 +2419,119 @@ function sokkies_soktype_naam( $id ) {
  * Per keuzewaarde: welke soktypes erbij horen en of het kaartje getoond wordt,
  * plus de vier bovenste en de volgorde van alle zichtbare keuzes.
  *
+ * PER VELD, want het offerte- en het sampleformulier hebben elk hun eigen
+ * keuzes. Een koppeling ("Keuze in de formulieren" op het soktype) telt
+ * alleen als die keuze in DIT veld bestaat. Bestaat hij er niet, dan zoeken we
+ * de keuze op naam, en alleen tussen keuzes waar geen ander soktype vast aan
+ * hangt. Zo blijft een soktype zichtbaar op een formulier waar de nieuwe keuze
+ * nog niet is aangemaakt: de code deployt eerder dan de database, en zonder
+ * deze terugval zouden Antislip en Yoga & pilates in die tussentijd van het
+ * sampleformulier verdwijnen.
+ *
+ * @param GF_Field $veld Het of-soktypes-veld.
  * @return array {
  *   ingericht: bool     staat er op deze omgeving minstens één koppeling,
  *   keuzes:    array    waarde => [ 'zichtbaar' => int[] ],
  *   top:       string[] de waarden van de vier bovenste kaartjes,
  *   volgorde:  string[] alle zichtbare waarden in lijstvolgorde,
+ *   per_type:  array    soktype-id => waarde in dit veld,
  * }
  */
-function sokkies_offerte_soortkaarten() {
-	static $cache = null;
-	if ( null !== $cache ) {
-		return $cache;
+function sokkies_offerte_soortkaarten( $veld ) {
+	static $cache = array();
+	$leeg = array( 'ingericht' => false, 'keuzes' => array(), 'top' => array(), 'volgorde' => array(), 'per_type' => array() );
+	if ( ! is_object( $veld ) || empty( $veld->choices ) || ! function_exists( 'get_field' ) ) {
+		return $leeg;
 	}
-	$cache = array( 'ingericht' => false, 'keuzes' => array(), 'top' => array(), 'volgorde' => array() );
-	if ( ! function_exists( 'get_field' ) ) {
-		return $cache;
+	$sleutel = (int) $veld->formId . '_' . (int) $veld->id;
+	if ( isset( $cache[ $sleutel ] ) ) {
+		return $cache[ $sleutel ];
+	}
+	$uit = $leeg;
+
+	/* De keuzes van dit veld: waarde => zichtbare tekst. */
+	$keuzes = array();
+	foreach ( (array) $veld->choices as $c ) {
+		$w = sokkies_offerte_keuzetekst( isset( $c['value'] ) ? $c['value'] : '' );
+		if ( '' !== $w ) {
+			$keuzes[ $w ] = sokkies_offerte_keuzetekst( isset( $c['text'] ) ? $c['text'] : $w );
+		}
 	}
 
-	$per_type = array();
+	/* Stap 1: de vaste koppelingen die in dit veld bestaan. */
+	$gekoppeld = false;
+	$per_type  = array();
+	$zoeken    = array();
 	foreach ( sokkies_soortlijst() as $id ) {
 		$keuze = sokkies_offerte_keuzetekst( get_field( 'formulier_keuze', $id ) );
-		if ( '' === $keuze ) {
+		if ( '' !== $keuze ) {
+			$gekoppeld = true;
+		}
+		if ( '' !== $keuze && isset( $keuzes[ $keuze ] ) ) {
+			$per_type[ $id ] = $keuze;
+		} else {
+			$zoeken[] = $id;
+		}
+	}
+	/* Op een omgeving zonder één koppeling blijft alles bij het oude: alle
+	   keuzes in de volgorde van Gravity Forms. */
+	if ( ! $gekoppeld ) {
+		$cache[ $sleutel ] = $uit;
+		return $uit;
+	}
+
+	/* Stap 2: de rest op naam, alleen tussen keuzes zonder vaste koppeling.
+	   Precies één treffer, anders niets: liever geen kaartje dan het kaartje
+	   van een ander soktype. */
+	$bezet = array_flip( array_values( $per_type ) );
+	foreach ( $zoeken as $id ) {
+		$namen    = array_unique( array_filter( array( sokkies_soktype_naam( $id ), trim( (string) get_field( 'korte_naam', $id ) ) ) ) );
+		$treffers = array();
+		foreach ( $keuzes as $w => $tekst ) {
+			if ( isset( $bezet[ $w ] ) ) {
+				continue;
+			}
+			foreach ( $namen as $naam ) {
+				if ( sokkies_soktype_zelfde( $naam, $w ) || sokkies_soktype_zelfde( $naam, $tekst ) ) {
+					$treffers[ $w ] = true;
+					break;
+				}
+			}
+		}
+		if ( 1 === count( $treffers ) ) {
+			$per_type[ $id ] = key( $treffers );
+		}
+	}
+
+	/* In lijstvolgorde opbouwen. */
+	foreach ( sokkies_soortlijst() as $id ) {
+		if ( ! isset( $per_type[ $id ] ) ) {
 			continue;
 		}
-		$cache['ingericht'] = true;
-		$per_type[ $id ]    = $keuze;
-		if ( ! isset( $cache['keuzes'][ $keuze ] ) ) {
-			$cache['keuzes'][ $keuze ] = array( 'zichtbaar' => array() );
+		$keuze = $per_type[ $id ];
+		$uit['per_type'][ $id ] = $keuze;
+		if ( ! isset( $uit['keuzes'][ $keuze ] ) ) {
+			$uit['keuzes'][ $keuze ] = array( 'zichtbaar' => array() );
 		}
 		if ( sokkies_soktype_in_formulier( $id ) ) {
-			$cache['keuzes'][ $keuze ]['zichtbaar'][] = $id;
-			if ( ! in_array( $keuze, $cache['volgorde'], true ) ) {
-				$cache['volgorde'][] = $keuze;
+			$uit['keuzes'][ $keuze ]['zichtbaar'][] = $id;
+			if ( ! in_array( $keuze, $uit['volgorde'], true ) ) {
+				$uit['volgorde'][] = $keuze;
 			}
 		}
 	}
+	$uit['ingericht'] = ! empty( $uit['volgorde'] );
 
 	foreach ( sokkies_soortlijst_top() as $id ) {
-		$keuze = isset( $per_type[ $id ] ) ? $per_type[ $id ] : '';
-		if ( '' !== $keuze && ! empty( $cache['keuzes'][ $keuze ]['zichtbaar'] )
-			&& ! in_array( $keuze, $cache['top'], true ) ) {
-			$cache['top'][] = $keuze;
+		$keuze = isset( $uit['per_type'][ $id ] ) ? $uit['per_type'][ $id ] : '';
+		if ( '' !== $keuze && ! empty( $uit['keuzes'][ $keuze ]['zichtbaar'] )
+			&& ! in_array( $keuze, $uit['top'], true ) ) {
+			$uit['top'][] = $keuze;
 		}
 	}
 
-	return $cache;
+	$cache[ $sleutel ] = $uit;
+	return $uit;
 }
 
 /**
@@ -2471,20 +2539,26 @@ function sokkies_offerte_soortkaarten() {
  *
  * De waarde is de slug van het soktype. Ook de sleutel van de prijscalculator
  * werkt (die is gemaakt van de titel), zodat "Bereken jouw prijs" dezelfde
- * parameter kan meegeven zonder een eigen vertaaltabel.
+ * parameter kan meegeven zonder een eigen vertaaltabel. Werkt op het offerte-
+ * en het sampleformulier; de keuze komt uit het veld dat wordt meegegeven.
  *
+ * @param GF_Field $veld Het of-soktypes-veld.
  * @return array|null [ 'id', 'keuze', 'naam', 'foto' ] of null.
  */
-function sokkies_offerte_voorselectie() {
-	static $cache = false;
-	if ( false !== $cache ) {
-		return $cache;
+function sokkies_offerte_voorselectie( $veld ) {
+	static $cache = array();
+	if ( ! is_object( $veld ) ) {
+		return null;
 	}
-	$cache = null;
+	$sleutel = (int) $veld->formId . '_' . (int) $veld->id;
+	if ( array_key_exists( $sleutel, $cache ) ) {
+		return $cache[ $sleutel ];
+	}
+	$cache[ $sleutel ] = null;
 
 	$soort = isset( $_GET['soort'] ) ? sanitize_title( wp_unslash( (string) $_GET['soort'] ) ) : '';
 	if ( '' === $soort ) {
-		return $cache;
+		return null;
 	}
 
 	$gevonden = 0;
@@ -2503,24 +2577,24 @@ function sokkies_offerte_voorselectie() {
 		}
 	}
 	if ( ! $gevonden || ! sokkies_soktype_in_formulier( $gevonden ) ) {
-		return $cache;
+		return null;
 	}
 
-	$keuze  = sokkies_offerte_keuzetekst( function_exists( 'get_field' ) ? get_field( 'formulier_keuze', $gevonden ) : '' );
-	$kaarten = sokkies_offerte_soortkaarten();
+	$kaarten = sokkies_offerte_soortkaarten( $veld );
+	$keuze   = isset( $kaarten['per_type'][ $gevonden ] ) ? $kaarten['per_type'][ $gevonden ] : '';
 	if ( '' === $keuze || empty( $kaarten['keuzes'][ $keuze ]['zichtbaar'] ) ) {
-		return $cache;
+		return null;
 	}
 
 	$foto = get_the_post_thumbnail_url( $gevonden, 'medium' );
-	$cache = array(
+	$cache[ $sleutel ] = array(
 		'id'    => $gevonden,
 		'keuze' => $keuze,
 		'naam'  => sokkies_soktype_naam( $gevonden ),
 		'foto'  => $foto ? $foto : '',
 	);
 
-	return $cache;
+	return $cache[ $sleutel ];
 }
 
 /**
@@ -2546,19 +2620,31 @@ function sokkies_offerte_link( $soktype_id = 0, $basis = '' ) {
 	return $url;
 }
 
+/**
+ * Het adres van het sampleformulier, met het soktype erbij. Zelfde ?soort= als
+ * bij de offerte: het sampleformulier toont die soort dan al gekozen.
+ *
+ * @param int $soktype_id Het soktype, of 0.
+ */
+function sokkies_sample_link( $soktype_id = 0 ) {
+	$pagina = get_page_by_path( 'aanvraag-voor-een-monster' );
+	$basis  = $pagina ? get_permalink( $pagina ) : sokkies_url( '/aanvraag-voor-een-monster/' );
+	return sokkies_offerte_link( $soktype_id, $basis );
+}
+
 /* De gekozen soort uit de link alvast aanvinken, maar ALLEEN bij de eerste
    weergave. Bij een stapwissel of een validatiefout post Gravity Forms de
    waarden zelf terug, en dan wint wat de bezoeker gekozen heeft. */
 add_filter( 'gform_pre_render', function ( $form ) {
-	if ( is_admin() || ! sokkies_is_offerte( $form ) || ! empty( $_POST[ 'is_submit_' . $form['id'] ] ) ) {
-		return $form;
-	}
-	$voor = sokkies_offerte_voorselectie();
-	if ( ! $voor ) {
+	if ( is_admin() || ! sokkies_form_eigen_opmaak( $form ) || ! empty( $_POST[ 'is_submit_' . $form['id'] ] ) ) {
 		return $form;
 	}
 	foreach ( $form['fields'] as $veld ) {
 		if ( ! sokkies_offerte_is_veld( $veld, 'of-soktypes' ) || empty( $veld->choices ) ) {
+			continue;
+		}
+		$voor = sokkies_offerte_voorselectie( $veld );
+		if ( ! $voor ) {
 			continue;
 		}
 		$keuzes = $veld->choices;
@@ -2571,7 +2657,8 @@ add_filter( 'gform_pre_render', function ( $form ) {
 } );
 
 /**
- * De soortkaartjes op het offerteformulier in de volgorde van de site, met de
+ * De soortkaartjes op het offerte- en het sampleformulier in de volgorde van
+ * de site, met de
  * dichtgeklapte keuze, de tussenkop en de knop "Toon alle soorten" erbij.
  *
  * Gravity Forms geeft de keuzes één voor één door. We houden ze vast en
@@ -2590,10 +2677,10 @@ add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice,
 	if ( ! is_object( $field ) || $field->is_form_editor() || $field->is_entry_detail() ) {
 		return $markup;
 	}
-	if ( ! sokkies_is_offerte( array( 'id' => (int) $field->formId ) ) || ! sokkies_offerte_is_veld( $field, 'of-soktypes' ) ) {
+	if ( ! sokkies_form_eigen_opmaak( (int) $field->formId ) || ! sokkies_offerte_is_veld( $field, 'of-soktypes' ) ) {
 		return $markup;
 	}
-	$kaarten = sokkies_offerte_soortkaarten();
+	$kaarten = sokkies_offerte_soortkaarten( $field );
 	if ( ! $kaarten['ingericht'] ) {
 		return $markup;
 	}
@@ -2650,7 +2737,7 @@ add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice,
 	   klappen: dan staan alle kaartjes er gewoon, zonder knop of tussenkop. */
 	$klapbaar = $boven && $onder;
 
-	$voor  = sokkies_offerte_voorselectie();
+	$voor  = sokkies_offerte_voorselectie( $field );
 	$vink  = '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="currentColor"/><path d="M5.2 9.3l2.4 2.3 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	$pen   = '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.9 2.6l2.5 2.5-7.9 7.9-3.1.6.6-3.1z"/><path d="M9.4 4.1l2.5 2.5"/></svg>';
 	$pijl  = '<svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>';

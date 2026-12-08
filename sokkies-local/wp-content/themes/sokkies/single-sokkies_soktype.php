@@ -196,7 +196,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
                   <?php echo esc_html( sokkies_cta_label() ); ?>
                 </a>
 
-                <a href="<?php echo esc_url( get_permalink( get_page_by_path('aanvraag-voor-een-monster') ) ); ?>" class="cta-light">
+                <a href="<?php echo esc_url( sokkies_sample_link( $type_id ) ); ?>" class="cta-light">
                   Vraag een sample aan
                 </a>
              </div>
@@ -840,7 +840,7 @@ $staffel = $matrix[ $sleutel ]['rows'] ?? array();
       <a href="<?php echo esc_url( sokkies_offerte_link( $type_id ) ); ?>" class="cta"><?php echo esc_html( sokkies_cta_label() ); ?></a>
       <div class="pdp-sticky-row">
         <button type="button" class="cta-dark" data-calc-open>Bereken je prijs</button>
-        <a href="<?php echo esc_url( get_permalink( get_page_by_path('aanvraag-voor-een-monster') ) ); ?>" class="cta-light">Sample aanvraag</a>
+        <a href="<?php echo esc_url( sokkies_sample_link( $type_id ) ); ?>" class="cta-light">Sample aanvraag</a>
       </div>
     </div>
 <?php get_footer(); ?>
