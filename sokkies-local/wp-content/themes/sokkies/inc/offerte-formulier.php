@@ -1360,21 +1360,20 @@ function sokkies_soktype_bij_keuze( $keuzewaarde ) {
 	if ( null === $kaart ) {
 		$kaart = array();
 		if ( function_exists( 'get_field' ) ) {
-			$types = get_posts( array(
-				'post_type'      => 'sokkies_soktype',
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-				'no_found_rows'  => true,
-			) );
-			foreach ( $types as $type ) {
-				$keuze = sokkies_offerte_keuzetekst( get_field( 'formulier_keuze', $type->ID ) );
+			/* In de volgorde van de soortenlijst (bestsellers eerst). Delen
+			   twee soktypes één keuze - Antislip en Yoga & pilates staan sinds
+			   december samen op één kaartje - dan levert de bestseller de foto,
+			   zodat het kaartje in het formulier hetzelfde beeld heeft als in
+			   het uitklapmenu. */
+			foreach ( sokkies_soortlijst() as $type_id ) {
+				$keuze = sokkies_offerte_keuzetekst( get_field( 'formulier_keuze', $type_id ) );
 				if ( '' === trim( (string) $keuze ) ) {
 					continue;
 				}
 				/* Eerst ingevuld wint; zo levert een dubbele koppeling geen
 				   wisselend resultaat op per paginalading. */
 				if ( ! isset( $kaart[ $keuze ] ) ) {
-					$kaart[ $keuze ] = (int) $type->ID;
+					$kaart[ $keuze ] = (int) $type_id;
 				}
 			}
 		}
@@ -2309,6 +2308,387 @@ add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice,
 
 	return $markup;
 }, 20, 4 );
+
+/* =========================================================================
+ * STAP 1 VAN DE OFFERTE: VIER SOORTEN GROOT, DE REST ACHTER EEN KNOP
+ * =========================================================================
+ * Figma "Sokkies - site updates", pagina "03 Prototype - nieuw" (2026-12).
+ *
+ * 1. ÉÉN LIJST SOKTYPES IN WORDPRESS. Het uitklapmenu, het formulier en de
+ *    prijzen liepen elk op een eigen lijst. De volgorde en de vier
+ *    uitgelichte soorten komen nu uit Website-instellingen > Uitklapmenu:
+ *    "Bestsellers" zijn ook de vier kaartjes bovenaan het formulier, "Meer
+ *    types" de volgorde daaronder. De klant wisselt dat per seizoen op één
+ *    plek.
+ *
+ * 2. WELKE KAARTJES ER STAAN, BEPAALT HET SOKTYPE. Een keuze in Gravity Forms
+ *    verschijnt alleen als er een gepubliceerd soktype aan gekoppeld is
+ *    (Soktypes > [type] > "Keuze in de formulieren") met "Tonen in het
+ *    offerteformulier" aan. Zo kan een oude keuze blijven bestaan zonder in
+ *    beeld te komen.
+ *
+ *    WAAROM NIET DE KEUZES ZELF HERSCHIKKEN OF WEGHALEN IN GRAVITY FORMS: een
+ *    checkboxveld nummert zijn invoervelden op POSITIE (1.1, 1.2, ...). Een
+ *    keuze verplaatsen of verwijderen schuift de nummers van alles erna op.
+ *    Dat raakt elke oude inzending en de Zapier-koppeling naar Pipedrive.
+ *    Daarom verandert hier alleen de volgorde in de HTML; naam, id en waarde
+ *    van elk vakje blijven precies gelijk. Zelfde aanpak als "Geen extra's"
+ *    hierboven.
+ *
+ * 3. NIETS INGERICHT = ZOALS VOORHEEN. Heeft op deze omgeving nog geen enkel
+ *    soktype een keuze gekoppeld, dan blijft het formulier alle keuzes in de
+ *    volgorde van Gravity Forms tonen. De koppelingen zijn database en
+ *    deployen niet mee; een lege omgeving mag daardoor geen leeg formulier
+ *    krijgen.
+ *
+ * Alleen het OFFERTEformulier. Het sampleformulier houdt zijn eigen keuzes en
+ * volgorde; het ontwerp gaat daar niet over.
+ * ========================================================================= */
+
+/**
+ * De soktypes in de volgorde van de site: bestsellers, dan meer types, dan de
+ * rest op titel. Alleen gepubliceerde soktypes.
+ *
+ * @return int[]
+ */
+function sokkies_soortlijst() {
+	static $cache = null;
+	if ( null !== $cache ) {
+		return $cache;
+	}
+
+	$ids = array();
+	if ( function_exists( 'get_field' ) ) {
+		foreach ( array( 'mega_bestsellers', 'mega_meer_types' ) as $veld ) {
+			foreach ( (array) get_field( $veld, 'option' ) as $p ) {
+				$id = is_object( $p ) ? (int) $p->ID : (int) $p;
+				if ( $id && ! in_array( $id, $ids, true ) ) {
+					$ids[] = $id;
+				}
+			}
+		}
+	}
+
+	$rest = get_posts( array(
+		'post_type'      => 'sokkies_soktype',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	) );
+	foreach ( $rest as $id ) {
+		if ( ! in_array( (int) $id, $ids, true ) ) {
+			$ids[] = (int) $id;
+		}
+	}
+
+	$cache = array_values( array_filter( $ids, function ( $id ) {
+		return 'sokkies_soktype' === get_post_type( $id ) && 'publish' === get_post_status( $id );
+	} ) );
+
+	return $cache;
+}
+
+/** De bestsellers uit het uitklapmenu, gepubliceerd en hooguit vier. */
+function sokkies_soortlijst_top() {
+	$ids = array();
+	if ( function_exists( 'get_field' ) ) {
+		foreach ( (array) get_field( 'mega_bestsellers', 'option' ) as $p ) {
+			$id = is_object( $p ) ? (int) $p->ID : (int) $p;
+			if ( $id && 'publish' === get_post_status( $id ) && ! in_array( $id, $ids, true ) ) {
+				$ids[] = $id;
+			}
+		}
+	}
+	return array_slice( $ids, 0, 4 );
+}
+
+/** Staat dit soktype in het offerteformulier? Nooit opgeslagen = ja. */
+function sokkies_soktype_in_formulier( $id ) {
+	$aan = function_exists( 'get_field' ) ? get_field( 'formulier_tonen', $id ) : null;
+	return ! ( false === $aan || 0 === $aan || '0' === $aan );
+}
+
+/** De naam van een soktype zoals hij op de site staat, zonder HTML-codes. */
+function sokkies_soktype_naam( $id ) {
+	return trim( html_entity_decode( (string) get_post_field( 'post_title', $id ), ENT_QUOTES, 'UTF-8' ) );
+}
+
+/**
+ * Per keuzewaarde: welke soktypes erbij horen en of het kaartje getoond wordt,
+ * plus de vier bovenste en de volgorde van alle zichtbare keuzes.
+ *
+ * @return array {
+ *   ingericht: bool     staat er op deze omgeving minstens één koppeling,
+ *   keuzes:    array    waarde => [ 'zichtbaar' => int[] ],
+ *   top:       string[] de waarden van de vier bovenste kaartjes,
+ *   volgorde:  string[] alle zichtbare waarden in lijstvolgorde,
+ * }
+ */
+function sokkies_offerte_soortkaarten() {
+	static $cache = null;
+	if ( null !== $cache ) {
+		return $cache;
+	}
+	$cache = array( 'ingericht' => false, 'keuzes' => array(), 'top' => array(), 'volgorde' => array() );
+	if ( ! function_exists( 'get_field' ) ) {
+		return $cache;
+	}
+
+	$per_type = array();
+	foreach ( sokkies_soortlijst() as $id ) {
+		$keuze = sokkies_offerte_keuzetekst( get_field( 'formulier_keuze', $id ) );
+		if ( '' === $keuze ) {
+			continue;
+		}
+		$cache['ingericht'] = true;
+		$per_type[ $id ]    = $keuze;
+		if ( ! isset( $cache['keuzes'][ $keuze ] ) ) {
+			$cache['keuzes'][ $keuze ] = array( 'zichtbaar' => array() );
+		}
+		if ( sokkies_soktype_in_formulier( $id ) ) {
+			$cache['keuzes'][ $keuze ]['zichtbaar'][] = $id;
+			if ( ! in_array( $keuze, $cache['volgorde'], true ) ) {
+				$cache['volgorde'][] = $keuze;
+			}
+		}
+	}
+
+	foreach ( sokkies_soortlijst_top() as $id ) {
+		$keuze = isset( $per_type[ $id ] ) ? $per_type[ $id ] : '';
+		if ( '' !== $keuze && ! empty( $cache['keuzes'][ $keuze ]['zichtbaar'] )
+			&& ! in_array( $keuze, $cache['top'], true ) ) {
+			$cache['top'][] = $keuze;
+		}
+	}
+
+	return $cache;
+}
+
+/**
+ * Welk soktype zit er in de link? /offerte/?soort=kerstsokken
+ *
+ * De waarde is de slug van het soktype. Ook de sleutel van de prijscalculator
+ * werkt (die is gemaakt van de titel), zodat "Bereken jouw prijs" dezelfde
+ * parameter kan meegeven zonder een eigen vertaaltabel.
+ *
+ * @return array|null [ 'id', 'keuze', 'naam', 'foto' ] of null.
+ */
+function sokkies_offerte_voorselectie() {
+	static $cache = false;
+	if ( false !== $cache ) {
+		return $cache;
+	}
+	$cache = null;
+
+	$soort = isset( $_GET['soort'] ) ? sanitize_title( wp_unslash( (string) $_GET['soort'] ) ) : '';
+	if ( '' === $soort ) {
+		return $cache;
+	}
+
+	$gevonden = 0;
+	foreach ( sokkies_soortlijst() as $id ) {
+		if ( get_post_field( 'post_name', $id ) === $soort ) {
+			$gevonden = $id;
+			break;
+		}
+	}
+	if ( ! $gevonden ) {
+		foreach ( sokkies_soortlijst() as $id ) {
+			if ( sanitize_title( sokkies_soktype_naam( $id ) ) === $soort ) {
+				$gevonden = $id;
+				break;
+			}
+		}
+	}
+	if ( ! $gevonden || ! sokkies_soktype_in_formulier( $gevonden ) ) {
+		return $cache;
+	}
+
+	$keuze  = sokkies_offerte_keuzetekst( function_exists( 'get_field' ) ? get_field( 'formulier_keuze', $gevonden ) : '' );
+	$kaarten = sokkies_offerte_soortkaarten();
+	if ( '' === $keuze || empty( $kaarten['keuzes'][ $keuze ]['zichtbaar'] ) ) {
+		return $cache;
+	}
+
+	$foto = get_the_post_thumbnail_url( $gevonden, 'medium' );
+	$cache = array(
+		'id'    => $gevonden,
+		'keuze' => $keuze,
+		'naam'  => sokkies_soktype_naam( $gevonden ),
+		'foto'  => $foto ? $foto : '',
+	);
+
+	return $cache;
+}
+
+/**
+ * Het adres van het offerteformulier, met het soktype erbij als dat bekend is.
+ *
+ * Een knop op een productpagina geeft zo zijn soort door; het formulier toont
+ * die dan al gekozen, met een knop Wijzig. Zonder soktype is het gewoon de
+ * offertepagina, net als voorheen.
+ *
+ * @param int    $soktype_id Het soktype, of 0.
+ * @param string $basis      Een eigen adres (bijv. uit een ACF-linkveld).
+ */
+function sokkies_offerte_link( $soktype_id = 0, $basis = '' ) {
+	$url = $basis;
+	if ( '' === $url ) {
+		$pagina = get_page_by_path( 'offerte' );
+		$url    = $pagina ? get_permalink( $pagina ) : sokkies_url( '/offerte/' );
+	}
+	$slug = $soktype_id ? (string) get_post_field( 'post_name', $soktype_id ) : '';
+	if ( '' !== $slug && 'sokkies_soktype' === get_post_type( $soktype_id ) ) {
+		$url = add_query_arg( 'soort', rawurlencode( $slug ), $url );
+	}
+	return $url;
+}
+
+/* De gekozen soort uit de link alvast aanvinken, maar ALLEEN bij de eerste
+   weergave. Bij een stapwissel of een validatiefout post Gravity Forms de
+   waarden zelf terug, en dan wint wat de bezoeker gekozen heeft. */
+add_filter( 'gform_pre_render', function ( $form ) {
+	if ( is_admin() || ! sokkies_is_offerte( $form ) || ! empty( $_POST[ 'is_submit_' . $form['id'] ] ) ) {
+		return $form;
+	}
+	$voor = sokkies_offerte_voorselectie();
+	if ( ! $voor ) {
+		return $form;
+	}
+	foreach ( $form['fields'] as $veld ) {
+		if ( ! sokkies_offerte_is_veld( $veld, 'of-soktypes' ) || empty( $veld->choices ) ) {
+			continue;
+		}
+		$keuzes = $veld->choices;
+		foreach ( $keuzes as $i => $keuze ) {
+			$keuzes[ $i ]['isSelected'] = sokkies_offerte_keuzetekst( isset( $keuze['value'] ) ? $keuze['value'] : '' ) === $voor['keuze'];
+		}
+		$veld->choices = $keuzes;
+	}
+	return $form;
+} );
+
+/**
+ * De soortkaartjes op het offerteformulier in de volgorde van de site, met de
+ * dichtgeklapte keuze, de tussenkop en de knop "Toon alle soorten" erbij.
+ *
+ * Gravity Forms geeft de keuzes één voor één door. We houden ze vast en
+ * zetten ze bij de LAATSTE keuze in één keer terug, in de nieuwe volgorde.
+ * Alleen de plek in de HTML verandert, zie de uitleg bovenaan dit blok.
+ *
+ * De vaste teksten lopen via sokkies_form_zin() met data-no-translation, net
+ * als de andere zinnen die dit formulier zelf zet: zo staan ze er meteen in
+ * vier talen, ook als de automatische vertaling van TranslatePress uit staat.
+ * De NAAM van een soort blijft gewone tekst; die vertaalt TranslatePress al
+ * overal op de site (menu, collectie).
+ */
+add_filter( 'gform_field_choice_markup_pre_render', function ( $markup, $choice, $field, $value ) {
+	static $bewaard = array();
+
+	if ( ! is_object( $field ) || $field->is_form_editor() || $field->is_entry_detail() ) {
+		return $markup;
+	}
+	if ( ! sokkies_is_offerte( array( 'id' => (int) $field->formId ) ) || ! sokkies_offerte_is_veld( $field, 'of-soktypes' ) ) {
+		return $markup;
+	}
+	$kaarten = sokkies_offerte_soortkaarten();
+	if ( ! $kaarten['ingericht'] ) {
+		return $markup;
+	}
+
+	$sleutel = $field->formId . '_' . $field->id;
+	if ( ! isset( $bewaard[ $sleutel ] ) ) {
+		$bewaard[ $sleutel ] = array();
+	}
+
+	$waarde = sokkies_offerte_keuzetekst( isset( $choice['value'] ) ? $choice['value'] : '' );
+	$typen  = isset( $kaarten['keuzes'][ $waarde ]['zichtbaar'] ) ? $kaarten['keuzes'][ $waarde ]['zichtbaar'] : array();
+
+	if ( $typen ) {
+		$top = in_array( $waarde, $kaarten['top'], true );
+		/* De naam op de dichtgeklapte regel: de titel van het soktype
+		   ("Sportsokken"), want het kaartje zelf zegt kort "Sport". Delen
+		   meer soktypes dit kaartje, dan de tekst van het kaartje zelf. */
+		$naam = 1 === count( $typen )
+			? sokkies_soktype_naam( $typen[0] )
+			: sokkies_offerte_keuzetekst( isset( $choice['text'] ) ? $choice['text'] : $waarde );
+
+		$markup = preg_replace( '#^(\s*<div[^>]*\bclass=[\'"])#', '$1' . ( $top ? 'of-top ' : 'of-rest ' ), $markup, 1 );
+		$markup = preg_replace( '#</div>\s*$#', '<span class="of-soort-vol" hidden>' . esc_html( $naam ) . '</span></div>', $markup, 1 );
+		$bewaard[ $sleutel ][ $waarde ] = $markup;
+	}
+
+	$alle = array_values( (array) $field->choices );
+	$slot = end( $alle );
+	if ( sokkies_offerte_keuzetekst( isset( $slot['value'] ) ? $slot['value'] : '' ) !== $waarde ) {
+		return '';
+	}
+
+	/* Laatste keuze: alles in één keer uitvoeren. */
+	$stuk   = $bewaard[ $sleutel ];
+	unset( $bewaard[ $sleutel ] );
+	$boven  = array();
+	$onder  = array();
+	foreach ( $kaarten['top'] as $w ) {
+		if ( isset( $stuk[ $w ] ) ) {
+			$boven[] = $stuk[ $w ];
+			unset( $stuk[ $w ] );
+		}
+	}
+	foreach ( $kaarten['volgorde'] as $w ) {
+		if ( isset( $stuk[ $w ] ) ) {
+			$onder[] = $stuk[ $w ];
+			unset( $stuk[ $w ] );
+		}
+	}
+	$onder = array_merge( $onder, array_values( $stuk ) );
+	$aantal = count( $boven ) + count( $onder );
+
+	/* Zonder vier bovenste (geen bestsellers ingevuld) is er niets om in te
+	   klappen: dan staan alle kaartjes er gewoon, zonder knop of tussenkop. */
+	$klapbaar = $boven && $onder;
+
+	$voor  = sokkies_offerte_voorselectie();
+	$vink  = '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="currentColor"/><path d="M5.2 9.3l2.4 2.3 5-5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$pen   = '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.9 2.6l2.5 2.5-7.9 7.9-3.1.6.6-3.1z"/><path d="M9.4 4.1l2.5 2.5"/></svg>';
+	$pijl  = '<svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>';
+
+	/* De dichtgeklapte keuze. Naam en foto vult offerte.js in vanuit het
+	   gekozen kaartje; bij een voorselectie uit de link staan ze er al in,
+	   want dan is het soktype preciezer bekend dan het kaartje (Antislip en
+	   Yoga & pilates delen er één). */
+	$kop = '<div class="of-soort-keuze"' . ( $voor ? ' data-voorselectie="' . esc_attr( $voor['keuze'] ) . '" data-voorselectie-foto="' . esc_url( $voor['foto'] ) . '"' : '' ) . '>'
+		. '<span class="of-soort-foto"><img src="' . ( $voor && $voor['foto'] ? esc_url( $voor['foto'] ) : '' ) . '" alt=""></span>'
+		. '<span class="of-soort-tekst">'
+		. '<span class="of-soort-context">' . $vink
+		. '<span class="of-ctx-gekozen" data-no-translation>' . esc_html( sokkies_form_zin( 'Je gekozen soort sok' ) ) . '</span>'
+		. '<span class="of-ctx-pdp" data-no-translation>' . esc_html( sokkies_form_zin( 'Gekozen op de productpagina' ) ) . '</span>'
+		. '</span>'
+		. '<strong class="of-soort-naam"></strong>'
+		. ( $voor ? '<span class="of-soort-pdp-naam" hidden>' . esc_html( $voor['naam'] ) . '</span>' : '' )
+		. '</span>'
+		. '<button type="button" class="of-soort-wijzig">' . $pen
+		. '<span class="of-wijzig-lang" data-no-translation>' . esc_html( sokkies_form_zin( 'Wijzig soort' ) ) . '</span>'
+		. '<span class="of-wijzig-kort" data-no-translation>' . esc_html( sokkies_form_zin( 'Wijzig' ) ) . '</span>'
+		. '</button>'
+		. '</div>';
+
+	$uit = $kop . implode( '', $boven );
+	if ( $klapbaar ) {
+		$uit .= '<p class="of-soort-tussenkop" data-no-translation>' . esc_html( sokkies_form_zin( 'Meer soorten' ) ) . '</p>';
+	}
+	$uit .= implode( '', $onder );
+	if ( $klapbaar ) {
+		$uit .= '<button type="button" class="of-soort-meer" aria-expanded="false">'
+			. '<span class="of-meer-open"><span data-no-translation>' . esc_html( sokkies_form_zin( 'Toon alle soorten' ) ) . '</span> <span data-no-translation>(' . (int) $aantal . ')</span></span>'
+			. '<span class="of-meer-dicht" data-no-translation>' . esc_html( sokkies_form_zin( 'Toon minder' ) ) . '</span>'
+			. $pijl . '</button>';
+	}
+
+	return $uit;
+}, 30, 4 );
 
 /** Maximum aantal soktypes per formulier-id, voor offerte.js. */
 function sokkies_soktype_maxima() {

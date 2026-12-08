@@ -118,6 +118,149 @@
     });
   }
 
+  /* ---------- 1b. stap 1: vier soorten groot, de rest achter een knop ----------
+   * Figma "Sokkies - site updates" (2026-12). De kaartjes, de tussenkop, de
+   * knop en de dichtgeklapte regel zet PHP al klaar in de goede volgorde
+   * (inc/offerte-formulier.php); hier wisselt alleen de STAND van het veld:
+   *
+   *   is-koud     niets gekozen: de vier bovenste, met "Toon alle soorten"
+   *   is-alles    na die knop: ook "Meer soorten" eronder
+   *   is-gekozen  na een keuze: één regel met foto, naam en "Wijzig soort"
+   *   is-wijzig   na Wijzig: alle soorten in één raster, zonder knop
+   *
+   * Alleen op het offerteformulier, want alleen daar staat .of-soort-keuze.
+   * ZONDER JS blijven alle kaartjes gewoon staan, met de tussenkop ertussen:
+   * de standen bestaan pas als dit script de class of-soort-js zet. */
+  var SOORTSTANDEN = ['is-koud', 'is-alles', 'is-gekozen', 'is-wijzig'];
+
+  function soortVeld() {
+    var veld = document.querySelector('.of-soktypes');
+    return veld && veld.querySelector('.of-soort-keuze') ? veld : null;
+  }
+
+  function zetSoortStand(veld, stand) {
+    SOORTSTANDEN.forEach(function (s) { veld.classList.toggle(s, s === stand); });
+    var meer = veld.querySelector('.of-soort-meer');
+    if (meer) { meer.setAttribute('aria-expanded', stand === 'is-alles' ? 'true' : 'false'); }
+  }
+
+  function gekozenSoort(veld) {
+    return veld.querySelector('.gchoice input[type="checkbox"]:checked');
+  }
+
+  /* Naam en foto op de dichtgeklapte regel. Komt de keuze uit de link
+     (?soort=kerstsokken), dan weet PHP het soktype preciezer dan het
+     kaartje - Antislip en Yoga & pilates delen er één - en staan naam en
+     foto van dat soktype al klaar. Anders: van het gekozen kaartje. */
+  function vulSoortKeuze(veld, vakje) {
+    var regel = veld.querySelector('.of-soort-keuze');
+    var kaartje = vakje.closest('.gchoice');
+    var voor = regel.getAttribute('data-voorselectie');
+    var isVoor = voor !== null && voor === (vakje.value || '').trim();
+    regel.classList.toggle('is-voorselectie', isVoor);
+
+    var bron = isVoor ? regel.querySelector('.of-soort-pdp-naam')
+      : (kaartje && (kaartje.querySelector('.of-soort-vol') || kaartje.querySelector('.pick-name')));
+    var naam = regel.querySelector('.of-soort-naam');
+    if (naam) { naam.textContent = bron ? bron.textContent.trim() : (vakje.value || '').trim(); }
+
+    var foto = regel.querySelector('.of-soort-foto img');
+    var tegelFoto = kaartje ? kaartje.querySelector('.pick-img img') : null;
+    var src = (isVoor && regel.getAttribute('data-voorselectie-foto')) || (tegelFoto ? tegelFoto.getAttribute('src') : '');
+    if (foto) {
+      if (src) { foto.setAttribute('src', src); } else { foto.removeAttribute('src'); }
+      foto.parentNode.classList.toggle('is-leeg', !src);
+    }
+  }
+
+  /* Stand bepalen uit wat er aangevinkt staat. Na een stapwissel bouwt GF
+     het veld opnieuw op en zijn de classes weg; terug van stap 2 of 3 komt
+     de keuze daardoor vanzelf dichtgeklapt terug, zoals het ontwerp wil. */
+  function initSoortkeuze() {
+    var veld = soortVeld();
+    if (!veld) { return; }
+    veld.classList.add('of-soort-js');
+    veld.classList.toggle('of-soort-klapbaar', !!veld.querySelector('.of-soort-meer'));
+    var vakje = gekozenSoort(veld);
+    if (vakje) {
+      vulSoortKeuze(veld, vakje);
+      zetSoortStand(veld, 'is-gekozen');
+    } else if (!veld.classList.contains('is-alles') && !veld.classList.contains('is-wijzig')) {
+      zetSoortStand(veld, 'is-koud');
+    }
+  }
+
+  function inBeeld(el) {
+    if (!el || !el.getBoundingClientRect) { return; }
+    var r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > (window.innerHeight || document.documentElement.clientHeight)) {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  /* Een kaartje aangeklikt. Aanvinken klapt de keuze dicht. Uitvinken kan
+     alleen door hetzelfde kaartje nog eens aan te klikken: dat lezen we als
+     "toch deze", dus het vinkje gaat terug en de regel klapt dicht. Zonder
+     dat zou Wijzig + nogmaals dezelfde soort een leeg veld opleveren. */
+  function pasSoortkeuze(vakje) {
+    var veld = soortVeld();
+    if (!veld || !veld.classList.contains('of-soort-js') || !veld.contains(vakje)) { return; }
+    if (!vakje.checked) {
+      if (gekozenSoort(veld)) { return; }
+      vakje.checked = true;
+      markeerKeuze(vakje);
+    }
+    vulSoortKeuze(veld, vakje);
+    zetSoortStand(veld, 'is-gekozen');
+    var regel = veld.querySelector('.of-soort-keuze');
+    inBeeld(regel);
+    /* De focus stond op het vakje, en dat is nu weg. Zonder dit belandt een
+       toetsenbordgebruiker bovenaan de pagina. */
+    var wijzig = regel ? regel.querySelector('.of-soort-wijzig') : null;
+    if (wijzig) { wijzig.focus({ preventScroll: true }); }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) { return; }
+    var meer = t.closest('.of-soort-meer');
+    var wijzig = t.closest('.of-soort-wijzig');
+    if (!meer && !wijzig) { return; }
+    var veld = soortVeld();
+    if (!veld) { return; }
+    e.preventDefault();
+
+    if (meer) {
+      zetSoortStand(veld, veld.classList.contains('is-alles') ? 'is-koud' : 'is-alles');
+      return;
+    }
+
+    /* Wijzig: meteen alle soorten, de huidige keuze aangevinkt. */
+    zetSoortStand(veld, 'is-wijzig');
+    inBeeld(veld);
+    var huidig = gekozenSoort(veld);
+    if (huidig) { huidig.focus({ preventScroll: true }); }
+  });
+
+  /* Het vakje dat bij de soort uit de link hoort (?soort=...), of null. */
+  function voorselectieVakje() {
+    var veld = soortVeld();
+    var regel = veld ? veld.querySelector('.of-soort-keuze[data-voorselectie]') : null;
+    if (!regel) { return null; }
+    var waarde = regel.getAttribute('data-voorselectie');
+    return vakjes('of-soktypes').filter(function (v) { return (v.value || '').trim() === waarde; })[0] || null;
+  }
+
+  /* Kwam de bezoeker via een link binnen, en niet via verversen of terug?
+     Alleen dan wint de soort uit de link van wat er eerder in dit tabblad
+     was bewaard. Bij verversen blijft zijn eigen keuze staan. */
+  function verseKomst() {
+    try {
+      var nav = performance.getEntriesByType('navigation')[0];
+      return !nav || nav.type === 'navigate';
+    } catch (e) { return true; }
+  }
+
   /* ---------- 2. "Geen extra's" sluit de rest uit ----------
    * Exact het gedrag uit htmlv/assets/js/custom.js:430-443:
    *
@@ -679,6 +822,7 @@
     pasSoktypesToe();
     pasExtrasToe(null);
     initAdres();
+    initSoortkeuze();
   }
 
   // Aangekomen, of gestrand op een melding: weer normaal bewaren en meteen
@@ -713,6 +857,18 @@
     var data = gelezen();
     if (!data) { return; }
     zetVeldenTerug(data);
+    /* Binnengekomen via een link met een soort (productpagina, menu,
+       campagne)? Dan wint die soort van een eerdere keuze in dit tabblad,
+       en beginnen we op stap 1 - daar staat de keuze die hij net maakte.
+       De rest van wat hij al had ingevuld blijft staan. */
+    var voor = voorselectieVakje();
+    if (voor && verseKomst()) {
+      vakjes('of-soktypes').forEach(function (v) { v.checked = v === voor; markeerKeuze(v); });
+      pasExtrasVoorwaarden();
+      initSoortkeuze();
+      bewaar();
+      return;
+    }
     if (data.stap > 1 && huidigeStap() < data.stap) {
       doelStap   = data.stap;
       pogingen   = 0;
@@ -753,7 +909,7 @@
     }
     if ('checkbox' === t.type) {
       markeerKeuze(t);
-      if (t.closest('.of-soktypes')) { pasSoktypesToe(t); pasExtrasVoorwaarden(); }
+      if (t.closest('.of-soktypes')) { pasSoktypesToe(t); pasSoortkeuze(t); pasExtrasVoorwaarden(); }
       if (t.closest('.of-extras')) { pasVereistToe(t); pasExtrasToe(t); markeerAlles(); }
     }
     bewaar();
@@ -926,7 +1082,7 @@
 
   document.addEventListener('click', maxHintTonen, true);
 
-  function init() { markeerAlles(); maxHintVerbergen(); pasSoktypesToe(); pasExtrasVoorwaarden(); pasExtrasToe(null); initAdres(); pasProefknopToe(); }
+  function init() { markeerAlles(); maxHintVerbergen(); pasSoktypesToe(); initSoortkeuze(); pasExtrasVoorwaarden(); pasExtrasToe(null); initAdres(); pasProefknopToe(); }
 
   document.addEventListener('DOMContentLoaded', function () {
     init();

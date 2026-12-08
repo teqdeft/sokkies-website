@@ -11060,6 +11060,19 @@
   /* Gravity-tegenhanger van .type-picker / .extra-picker (gemeten op htmlv). */
   .quote-card .of-soktypes .gfield_checkbox{ grid-template-columns:repeat(2,1fr); }
   .quote-card .of-extras .gfield_checkbox{ grid-template-columns:repeat(2,1fr); }
+  /* Stap 1 offerte (Figma 2026-12, mobiel): de knop "Toon alle soorten"
+     over de volle breedte, de dichtgeklapte regel compacter en met "Wijzig"
+     in plaats van "Wijzig soort" - de lange tekst duwde de naam op 350px
+     naar drie regels. */
+  .quote-card .of-soort-js.is-koud .of-soort-meer,
+  .quote-card .of-soort-js.is-alles .of-soort-meer{ display:flex; justify-self:stretch; justify-content:center; }
+  .quote-card .of-soort-keuze{ gap:12px; padding:12px; }
+  .quote-card .of-soort-foto{ flex-basis:64px; width:64px; height:64px; }
+  .quote-card .of-soort-context{ align-items:flex-start; }
+  .quote-card .of-soort-naam{ font-size:var(--h6-font-size); }
+  .quote-card .of-soort-wijzig{ padding:0 16px; }
+  .quote-card .of-soort-wijzig .of-wijzig-lang{ display:none; }
+  .quote-card .of-soort-wijzig .of-wijzig-kort{ display:inline; }
   /* mega-hoverbrug is desktop-only (drawer/sheet heeft geen hover-gat) */
   .mega::before{
     display:none;

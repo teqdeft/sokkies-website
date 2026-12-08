@@ -10569,6 +10569,150 @@ main.contact{
     cursor:not-allowed;
   }
 
+  /* STAP 1: VIER SOORTEN GROOT, DE REST ACHTER EEN KNOP (Figma "site
+     updates", 2026-12). PHP zet de dichtgeklapte regel, de tussenkop en de
+     knop in het raster; offerte.js wisselt de stand van het veld
+     (is-koud / is-alles / is-gekozen / is-wijzig). Zonder JS ontbreekt
+     of-soort-js en staan alle kaartjes er gewoon, met de tussenkop
+     ertussen - dat is ook een kloppende weergave.
+     Regel en knop staan IN het raster, dus ze beslaan de volle breedte. */
+  .quote-card .of-soort-keuze,
+  .quote-card .of-soort-tussenkop,
+  .quote-card .of-soort-meer{ grid-column:1 / -1; }
+
+  .quote-card .of-soort-keuze,
+  .quote-card .of-soort-meer{ display:none; }
+  .quote-card .of-soort-js.is-koud .of-soort-meer,
+  .quote-card .of-soort-js.is-alles .of-soort-meer{ display:inline-flex; }
+  .quote-card .of-soort-js.of-soort-klapbaar.is-koud .gchoice.of-rest,
+  .quote-card .of-soort-js.of-soort-klapbaar.is-koud .of-soort-tussenkop,
+  .quote-card .of-soort-js.is-wijzig .of-soort-tussenkop{ display:none; }
+
+  /* Gekozen: alleen nog de regel. De hint "Kies één soort sok." hoort dan
+     ook weg; een validatiemelding draagt dezelfde class, maar die kan in
+     deze stand niet bestaan (er is iets gekozen) en blijft voor de zekerheid
+     buiten de regel. */
+  .quote-card .of-soort-js.is-gekozen .of-soort-keuze{ display:flex; }
+  .quote-card .of-soort-js.is-gekozen .gchoice,
+  .quote-card .of-soort-js.is-gekozen .of-soort-tussenkop,
+  .quote-card .of-soort-js.is-gekozen > .gfield_description:not(.validation_message){ display:none; }
+
+  .quote-card .of-soort-tussenkop{
+    margin:6px 0 -6px;
+    font-size:var(--body-font-size);
+    font-weight:600;
+    color:var(--text);
+  }
+
+  /* "Toon alle soorten (11)" - pil zoals de andere omlijnde knoppen. */
+  .quote-card .of-soort-meer{
+    justify-self:start;
+    align-items:center;
+    gap:10px;
+    min-height:46px;
+    margin-top:4px;
+    padding:0 22px;
+    border:1px solid var(--dark);
+    border-radius:50px;
+    background:var(--white);
+    color:var(--text);
+    font-family:var(--roc-grotesk);
+    font-size:var(--body-font-size);
+    font-weight:500;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .quote-card .of-soort-meer:hover{ background:var(--light-beige); }
+  .quote-card .of-soort-meer svg{ flex:0 0 auto; transition:transform .2s; }
+  .quote-card .of-soort-meer .of-meer-dicht{ display:none; }
+  .quote-card .of-soort-js.is-alles .of-soort-meer .of-meer-open{ display:none; }
+  .quote-card .of-soort-js.is-alles .of-soort-meer .of-meer-dicht{ display:inline; }
+  .quote-card .of-soort-js.is-alles .of-soort-meer svg{ transform:rotate(180deg); }
+
+  /* De dichtgeklapte keuze: foto 88, binnenruimte 18 (16 + rand 2), tekst
+     op 20 van de foto en "Wijzig soort" rechts. Komt de keuze van een
+     productpagina, dan beige zonder rand - zelfde maten, dus niets
+     verspringt als de bezoeker daarna een andere soort kiest. */
+  .quote-card .of-soort-keuze{
+    align-items:center;
+    gap:20px;
+    width:100%;
+    margin:0;
+    padding:16px;
+    border:2px solid var(--dark);
+    border-radius:10px;
+    background:var(--white);
+    text-align:left;
+  }
+  .quote-card .of-soort-keuze.is-voorselectie{
+    border-color:var(--light-beige);
+    background:var(--light-beige);
+  }
+  .quote-card .of-soort-foto{
+    flex:0 0 88px;
+    width:88px;
+    height:88px;
+    border-radius:8px;
+    overflow:hidden;
+    background:#f0f0f0;
+  }
+  .quote-card .of-soort-foto img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .quote-card .of-soort-foto.is-leeg img{ display:none; }
+  .quote-card .of-soort-tekst{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .quote-card .of-soort-context{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:var(--body-sm-font-size);
+    line-height:1.3;
+    color:var(--text);
+  }
+  .quote-card .of-soort-context svg{ flex:0 0 auto; color:var(--green); }
+  .quote-card .of-soort-context .of-ctx-pdp{ display:none; }
+  .quote-card .of-soort-keuze.is-voorselectie .of-ctx-gekozen{ display:none; }
+  .quote-card .of-soort-keuze.is-voorselectie .of-ctx-pdp{ display:inline; }
+  .quote-card .of-soort-naam{
+    font-size:var(--h5-font-size);
+    font-weight:600;
+    line-height:1.2;
+    color:var(--text);
+  }
+  .quote-card .of-soort-wijzig{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:46px;
+    margin-left:auto;
+    padding:0 22px;
+    border:1px solid var(--dark);
+    border-radius:50px;
+    background:var(--white);
+    color:var(--text);
+    font-family:var(--roc-grotesk);
+    font-size:var(--body-font-size);
+    font-weight:600;
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .quote-card .of-soort-wijzig:hover{ background:var(--light-beige); }
+  .quote-card .of-soort-keuze.is-voorselectie .of-soort-wijzig:hover{ background:var(--white); }
+  .quote-card .of-soort-wijzig .of-wijzig-kort{ display:none; }
+
+  /* In het ontwerp staat "Aantal paar" 50px onder de soortkeuze, in elke
+     stand (knop, dichtgeklapte regel of alle kaartjes). Dat was 22 + 45 =
+     67: de 45 is de lucht die het oude ontwerp onder de kaartjes had. Alleen
+     als de nieuwe stap 1 actief is, dus het sampleformulier blijft gelijk.
+     Specifieker dan de bandregels op .of-aantal, dus één regel voor alle
+     breedtes. */
+  .quote-card .of-soktypes.of-soort-js + .gfield.of-aantal{ margin-top:28px; }
+
   /* knoppen onderaan elke stap */
   /* gap 20px = .quote-actions-right uit het ontwerp (Overslaan naast Volgende). */
   .quote-card .gform_page_footer{

@@ -2211,6 +2211,14 @@ function sokkies_header_cta() {
 	// tekst blijft staan. Zie sokkies_cta_tekst().
 	$label = sokkies_cta_tekst( $label, $url );
 
+	/* Op een productpagina geeft de knop de soort door (?soort=kerstsokken),
+	   net als de offerteknoppen op die pagina zelf. Het formulier toont die
+	   soort dan al gekozen, met een knop Wijzig (Figma "site updates",
+	   2026-12). Alleen als de knop echt naar de offertepagina gaat. */
+	if ( is_singular( 'sokkies_soktype' ) && false !== strpos( $url, '/offerte' ) && function_exists( 'sokkies_offerte_link' ) ) {
+		$url = sokkies_offerte_link( get_queried_object_id(), $url );
+	}
+
 	return array(
 		'label'  => $label,
 		'url'    => $url,

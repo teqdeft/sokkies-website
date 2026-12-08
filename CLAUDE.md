@@ -7858,3 +7858,57 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   NIET LOKAAL GEZIEN: /partners/ (pagina staat lokaal op concept) - pt_partners,
   pt_otp en pt_dl alleen met php -l gecontroleerd. Huissokken bestaat lokaal
   niet; getest op kerstsokken (7 foto's).
+
+  OFFERTE STAP 1 NAAR HET NIEUWE ONTWERP (2026-12-08, Figma "Sokkies - site
+  updates", pagina "03 Prototype - nieuw", met de "Note for developers").
+  Bevestigd in Slack (Lennart, akkoord Mike): Anti-slip / yoga & pilates is
+  EEN kaartje, en de bestsellers in het menu zijn dezelfde vier als bovenaan
+  het formulier (Sport, Regulier, Kerst, Yoga & pilates).
+  WAT DE BEZOEKER ZIET: koud = vier kaartjes + "Toon alle soorten (11)";
+  daarna "Meer soorten" eronder en "Toon minder". Na een keuze klapt het veld
+  dicht tot een regel (foto 88, "Je gekozen soort sok", naam, "Wijzig soort").
+  Wijzig toont alle soorten in een raster zonder knop. Komt de bezoeker via
+  /offerte/?soort=kerstsokken binnen, dan staat de soort al gekozen in een
+  BEIGE regel "Gekozen op de productpagina". Terug van stap 2/3 = dichtgeklapt.
+  EEN LIJST IN WORDPRESS (note 1/2): Website-instellingen > Uitklapmenu.
+  "Bestsellers" = ook de vier bovenaan het formulier, "Meer types" = de
+  volgorde daaronder. Per soktype bepalen "Keuze in de formulieren" (koppeling
+  naar de GF-keuze) en het NIEUWE veld "Tonen in het offerteformulier"
+  (field_soktype_formulier_tonen, standaard aan) of een kaartje verschijnt.
+  Een GF-keuze zonder gekoppeld soktype staat NIET in het offerteformulier;
+  heeft op een omgeving nog geen enkel soktype een koppeling, dan valt alles
+  terug op het oude gedrag (alle keuzes in GF-volgorde).
+  NIETS HERSCHIKT IN GRAVITY FORMS: een checkboxveld nummert op positie, dus
+  de volgorde verandert alleen in de HTML (gform_field_choice_markup_pre_render
+  prio 30 houdt de kaartjes vast en zet ze bij de laatste keuze terug). De
+  oude keuzes "Yoga & pilates" (1.4) en "Antislip" (1.8) bestaan nog en worden
+  alleen niet getoond. NIEUW ACHTERAAN: "Anti-slip / yoga & pilates" (1.13) en
+  "Zorg" (1.14). Dat zijn ook de WAARDEN die naar Zapier/Pipedrive gaan,
+  samen met "Huissokken" (1.12) - note 10, voor Stefan (Replicable).
+  ?soort= (note 3 en 7): sokkies_offerte_link( $soktype_id ) in
+  inc/offerte-formulier.php. Op de productpagina dragen alle vijf de
+  offerteknoppen het mee, plus de headerknop (sokkies_header_cta, alleen op
+  een soktype-pagina). De calculator zet het pas na een KEUZE van de
+  bezoeker (custom.js, a[data-soort-link]); zijn sleutel is de titel van het
+  soktype, en sokkies_offerte_voorselectie() herkent zowel de slug als de
+  titel. Bij een verse komst via een link wint ?soort= van wat er eerder in
+  sessionStorage stond; bij verversen blijft de eigen keuze staan.
+  TEKSTEN via sokkies_form_zin (inc/formulier-talen.php, nl/en/de/fr) met
+  data-no-translation, zodat ze ook vertaald zijn nu de automatische
+  vertaling op live uit staat. De soortnamen zelf blijven gewone tekst.
+  ALLEEN HET OFFERTEFORMULIER. Het sampleformulier houdt zijn eigen keuzes,
+  volgorde en weergave (nagemeten: 11 kaartjes, oude volgorde).
+  DATABASE, DEPLOYT NIET MEE (lokaal gedaan, back-ups in de scratchpad van die
+  sessie: backup-form-31.json, backup-soortlijst.json): (1) de twee nieuwe
+  GF-keuzes ACHTERAAN; (2) koppelingen Yoga & pilates sokken + Antislipsokken
+  -> "Anti-slip / yoga & pilates", Zorgsokken -> "Zorg", Huissokken ->
+  "Huissokken"; (3) menuvolgorde bestsellers 80/78/84/90, meer types
+  92/95/82/94/99/97/862/2237; (4) korte naam Antislipsokken.
+  BEWUSTE AFWIJKINGEN VAN FIGMA: de volgorde onder "Meer soorten" volgt het
+  menu (Werk, Bamboe, Wieler, Zorg, Baby, Ski, Huis) en niet de iets andere
+  volgorde in het prototype - een lijst is de bedoeling van note 1. De
+  terugknop op stap 2/3 blijft "Terug" (Figma toont daar per ongeluk
+  "Gratis ontwerp aanvragen"). Frills blijft bij Sport staan, dat is een
+  CMS-instelling van november.
+  NIET GETEST: een echte inzending. De Zapier-feed staat actief en zou naar de
+  live Zap sturen.

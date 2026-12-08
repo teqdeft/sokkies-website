@@ -2836,7 +2836,7 @@ Het item is vanzelf gemarkeerd als "huidige pagina" wanneer de bezoeker op de ge
 				'filters'       => array( 'search' ),
 				'return_format' => 'id',
 				'max'           => 4,
-				'instructions'  => 'De vier grote kaarten in het uitklapmenu. Foto en prijs komen van het soktype zelf.',
+				'instructions'  => 'De vier grote kaarten in het uitklapmenu. Foto en prijs komen van het soktype zelf. Dezelfde vier staan in dezelfde volgorde bovenaan het offerteformulier; slepen = volgorde, dus per seizoen wisselen gaat hier.',
 			),
 			array(
 				'key'           => 'field_si_mega_types',
@@ -2846,7 +2846,7 @@ Het item is vanzelf gemarkeerd als "huidige pagina" wanneer de bezoeker op de ge
 				'post_type'     => array( 'sokkies_soktype' ),
 				'filters'       => array( 'search' ),
 				'return_format' => 'id',
-				'instructions'  => 'De kleine lijst naast de bestsellers. Gebruikt de "Korte naam (menu)" van het soktype als die is ingevuld.',
+				'instructions'  => 'De kleine lijst naast de bestsellers. Gebruikt de "Korte naam (menu)" van het soktype als die is ingevuld. Deze volgorde is ook de volgorde onder "Toon alle soorten" in het offerteformulier.',
 			),
 			array(
 				'key'          => 'field_si_mega_usps',
@@ -3432,7 +3432,20 @@ Het item is vanzelf gemarkeerd als "huidige pagina" wanneer de bezoeker op de ge
 				'search_placeholder' => '',
 				'allow_custom' => 0,
 				'choices'      => array(),
-				'instructions' => 'Bij welke keuze op het offerte- en sampleformulier hoort dit soktype? De uitgelichte afbeelding hierboven wordt dan de foto op dat kaartje. Leeg = zelf uitzoeken op naam, wat misgaat zodra een keuze anders gaat heten.',
+				'instructions' => 'Bij welke keuze op het offerte- en sampleformulier hoort dit soktype? De uitgelichte afbeelding hierboven wordt dan de foto op dat kaartje. Twee soktypes mogen dezelfde keuze delen (Antislip en Yoga & pilates staan samen op één kaartje). Op het offerteformulier staat een keuze alleen als er een soktype aan gekoppeld is.',
+			),
+			/* Per soktype aan- of uitzetten of hij in het offerteformulier staat
+			   (Figma "site updates", 2026-12). Standaard AAN: een soktype dat
+			   nooit is opgeslagen heeft geen waarde in de database, en dan moet
+			   het formulier zich gedragen zoals voorheen. */
+			array(
+				'key'           => 'field_soktype_formulier_tonen',
+				'label'         => 'Tonen in het offerteformulier',
+				'name'          => 'formulier_tonen',
+				'type'          => 'true_false',
+				'ui'            => 1,
+				'default_value' => 1,
+				'instructions'  => 'Uit = dit soktype staat niet als kaartje in het offerteformulier. Delen twee soktypes één kaartje, dan blijft dat kaartje staan zolang er één aan staat.',
 			),
 			array(
 				'key'           => 'field_soktype_badge',

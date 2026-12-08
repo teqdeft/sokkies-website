@@ -113,7 +113,7 @@ $staffel_min = max( (int) sokkies_minimale_afname(), (int) $matrix[ $eerste ]['r
             <div id="staffelRows"></div>
             <div class="staffel-row staffel-bottom-row">
               <span>10.000 paar</span>
-              <a href="<?php echo esc_url( get_permalink( get_page_by_path('offerte') ) ); ?>" class="staffel-request">Prijs op aanvraag</a>
+              <a href="<?php echo esc_url( get_permalink( get_page_by_path('offerte') ) ); ?>" class="staffel-request" data-soort-link>Prijs op aanvraag</a>
             </div>
           </div>
         </div>
@@ -121,7 +121,9 @@ $staffel_min = max( (int) sokkies_minimale_afname(), (int) $matrix[ $eerste ]['r
 
       <?php sokkies_calc_teksten(); ?>
       <div class="calc-cta">
-        <a href="<?php echo esc_url( $knop_url ); ?>" class="cta"><?php echo esc_html( $knop_label ); ?></a>
+        <?php /* Gaat de knop naar de offerte, dan geeft hij de gekozen soort door:
+                 custom.js zet ?soort= zodra de bezoeker een type kiest. */ ?>
+        <a href="<?php echo esc_url( $knop_url ); ?>" class="cta"<?php echo false !== strpos( $knop_url, '/offerte' ) ? ' data-soort-link' : ''; ?>><?php echo esc_html( $knop_label ); ?></a>
       </div>
     </div>
   </div>

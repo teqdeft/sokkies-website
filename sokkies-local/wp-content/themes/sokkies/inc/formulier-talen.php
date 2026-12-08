@@ -521,6 +521,14 @@ function sokkies_form_meldingen( $taal ) {
 			'Het contactformulier is tijdelijk niet beschikbaar.' => 'The contact form is temporarily unavailable.',
 			'Het offerteformulier is tijdelijk niet beschikbaar.' => 'The quote form is temporarily unavailable.',
 			'Het sampleformulier is tijdelijk niet beschikbaar.'  => 'The sample form is temporarily unavailable.',
+			// Stap 1 van de offerte: kaartjes, dichtgeklapte keuze (2026-12).
+			'Toon alle soorten' => 'Show all types',
+			'Toon minder' => 'Show fewer',
+			'Meer soorten' => 'More types',
+			'Je gekozen soort sok' => 'Your chosen sock type',
+			'Gekozen op de productpagina' => 'Chosen on the product page',
+			'Wijzig soort' => 'Change type',
+			'Wijzig' => 'Change',
 		),
 		'de' => array(
 			'There was a problem with your submission.' => 'Bei Ihrer Einsendung ist ein Problem aufgetreten.',
@@ -547,6 +555,14 @@ function sokkies_form_meldingen( $taal ) {
 			'Het contactformulier is tijdelijk niet beschikbaar.' => 'Das Kontaktformular ist vorübergehend nicht verfügbar.',
 			'Het offerteformulier is tijdelijk niet beschikbaar.' => 'Das Angebotsformular ist vorübergehend nicht verfügbar.',
 			'Het sampleformulier is tijdelijk niet beschikbaar.'  => 'Das Musterformular ist vorübergehend nicht verfügbar.',
+			// Stap 1 van de offerte: kaartjes, dichtgeklapte keuze (2026-12).
+			'Toon alle soorten' => 'Alle Sorten anzeigen',
+			'Toon minder' => 'Weniger anzeigen',
+			'Meer soorten' => 'Weitere Sorten',
+			'Je gekozen soort sok' => 'Ihre gewählte Sockenart',
+			'Gekozen op de productpagina' => 'Auf der Produktseite gewählt',
+			'Wijzig soort' => 'Sorte ändern',
+			'Wijzig' => 'Ändern',
 		),
 		'fr' => array(
 			'There was a problem with your submission.' => 'Un problème est survenu lors de votre envoi.',
@@ -573,6 +589,14 @@ function sokkies_form_meldingen( $taal ) {
 			'Het contactformulier is tijdelijk niet beschikbaar.' => "Le formulaire de contact est temporairement indisponible.",
 			'Het offerteformulier is tijdelijk niet beschikbaar.' => "Le formulaire de devis est temporairement indisponible.",
 			'Het sampleformulier is tijdelijk niet beschikbaar.'  => "Le formulaire d'échantillon est temporairement indisponible.",
+			// Stap 1 van de offerte: kaartjes, dichtgeklapte keuze (2026-12).
+			'Toon alle soorten' => 'Voir tous les types',
+			'Toon minder' => 'Voir moins',
+			'Meer soorten' => 'Autres types',
+			'Je gekozen soort sok' => 'Votre type de chaussette',
+			'Gekozen op de productpagina' => 'Choisi sur la page produit',
+			'Wijzig soort' => 'Changer de type',
+			'Wijzig' => 'Modifier',
 		),
 	);
 

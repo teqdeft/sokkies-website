@@ -1537,6 +1537,22 @@
           e.stopPropagation();
           dropdown.classList.contains('open') ? close() : open();
         });
+        /* De gekozen soort meegeven aan de offerteknoppen naast de calculator
+           (Figma "site updates", 2026-12): /offerte/?soort=kerstsokken. De
+           sleutel van de calculator is gemaakt van de titel van het soktype,
+           en die herkent het formulier ook. Pas na een KEUZE van de bezoeker:
+           het type dat er bij het laden staat is een standaard, geen keuze. */
+        function soortInLinks() {
+          const wrap = dropdown.closest('.calculator, .pdp-calc') || document;
+          wrap.querySelectorAll('a[data-soort-link]').forEach((a) => {
+            try {
+              const url = new URL(a.getAttribute('href'), window.location.href);
+              url.searchParams.set('soort', dropdown.dataset.value);
+              a.setAttribute('href', url.toString());
+            } catch (e) { /* ongeldig adres: laten staan */ }
+          });
+        }
+
         options.forEach(opt => {
           opt.addEventListener('click', () => {
             dropdown.dataset.value = opt.dataset.value;
@@ -1544,6 +1560,7 @@
             markSelected();
             close();
             setQty(input.value);
+            soortInLinks();
           });
         });
         // Close when clicking outside or pressing Escape
