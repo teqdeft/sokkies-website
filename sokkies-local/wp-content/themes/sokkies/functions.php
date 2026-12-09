@@ -755,6 +755,11 @@ require_once get_template_directory() . '/inc/formulier-talen.php';
 // aanleiding: 28 ervan kwamen uit op een afbeelding in plaats van een pagina).
 require_once get_template_directory() . '/inc/oude-urls.php';
 
+// Databasewijzigingen die de code nodig heeft (formulierkeuzes, koppelingen)
+// als eenmalige stappen die met de git-push meereizen. Live wordt nooit meer
+// overschreven met een database-export; zie de toelichting in het bestand.
+require_once get_template_directory() . '/inc/migraties.php';
+
 /**
  * Site-instelling uit de ACF-opties-pagina, met hardcoded fallback zolang
  * de opties nog niet zijn opgeslagen (of ACF uit staat).

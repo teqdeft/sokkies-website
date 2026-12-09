@@ -7948,3 +7948,87 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   adresrij ongewijzigd; 1440 50px naar "Jouw gegevens" in elke stand, 390
   kaart 350x92 met korte "Wijzig", geen h-scroll; en/de/fr eigen teksten;
   offerte ongewijzigd (11 kaartjes, 4 boven). Geen echte inzending (Zapier).
+
+  VERDWENEN AANVRAGEN OP 8 DECEMBER + FORMULIERWIJZIGINGEN VOORTAAN VIA
+  CODE (2026-12-09, melding Rick: "klanten zeggen dat ze een bestand hebben
+  aangeleverd, maar in WordPress staat niets", en Inspyrium en AAG stonden er
+  helemaal niet in).
+  WAT ER GEBEURDE: op 8 december is een LOKALE database-export in LIVE
+  geïmporteerd, om de nieuwe formulierkeuzes (1.13/1.14) en de soortlijst live
+  te krijgen. Die export bevatte de inzendingen tot 01:11 die nacht. Alles wat
+  daarna op live binnenkwam is uit WordPress verdwenen, tot 12:12 Nederlandse
+  tijd, op alle drie de formulieren. Inspyrium (10:38) zat erin.
+  BEWIJS, want het zag eruit als niets: (1) de entry-ID's lopen ZONDER gat van
+  #2713 (8 dec 00:11 UTC) naar #2714 (11:12 UTC). Verwijderen in het beheer
+  laat een gat achter; een teruggezette database begint juist opnieuw te tellen
+  vanaf de kopie. (2) Elke andere werkdag beginnen de aanvragen tussen 07:00
+  en 09:00; op 8 december is er tot 12:12 niets. (3) Live had daarna de keuzes
+  die ALLEEN lokaal waren aangemaakt, op beide formulieren. (4) De lokale
+  sample-wijziging was om 10:46 UTC; de eerste overgebleven aanvraag is van
+  11:12 UTC.
+  HERSTEL ligt bij de klant: de notificatiemails staan in info@sokkies.nl
+  ("Nieuwe inzending van..." op 8 dec tussen 01:11 en 12:12), Zapier had ze al
+  doorgestuurd naar Pipedrive, en de geüploade bestanden staan nog op de
+  server (een database-import raakt uploads niet). Op 21 oktober zit overdag
+  ook een opvallend gat (08:03 tot 15:38 NL-tijd); niet bewezen, wel
+  voorgelegd.
+  CORRECTIE OP EERDERE NOTITIES: de plugin is WP MIGRATE LITE 2.7.12. Die kan
+  NIET pushen of pullen naar een andere site, alleen een SQL-bestand
+  exporteren. Waar hierboven "pusht naar dev" staat, ging het dus om een
+  export die elders is geïmporteerd. Er bestaat daardoor ook geen
+  "push uitzetten"-schakelaar die live beschermt; de bescherming is de
+  afspraak zelf.
+  DE AFSPRAAK: live is de enige echte database en wordt NOOIT overschreven,
+  ook niet met een "kleine" import. Lokaal mag een verse kopie VAN live
+  krijgen (export op live, import lokaal), nooit andersom. Wijzigingen in de
+  database gaan voortaan op een van twee manieren:
+    1. Klein en redactioneel (label, mailtekst, instelling): met de hand in
+       het live beheer. Keuzes ALTIJD onderaan toevoegen, nooit slepen, en
+       waarden exact overnemen (Pipedrive mapt op de tekst).
+    2. Alles waar de code of Zapier van afhangt (keuzes, velden, koppelingen):
+       als STAP in inc/migraties.php.
+  HOE DIE STAPPEN WERKEN: sokkies_migraties() is een genummerde lijst; op
+  'init' (prio 99) draait sokkies_migraties_draaien() alle stappen boven de
+  optie sokkies_migratie_versie en hoogt die per gelukte stap op. Een stap
+  reist dus met de git-push mee en draait op dev en live één keer, bij de
+  eerste paginaweergave na de deploy. Op een gewone paginaweergave kost het
+  één autoloaded optie. Geeft een stap een fout (of een exceptie), dan blijft
+  de versie staan, volgt een uur wachttijd (transient sokkies_migratie_wacht),
+  ziet een beheerder een melding in het beheer, en wachten de stappen erna.
+  Slot tegen gelijktijdige verzoeken via add_option (sokkies_migratie_slot,
+  na 5 minuten overneembaar). Log: debug.log met [sokkies-migratie] en de
+  laatste 30 regels in de optie sokkies_migratie_log.
+  HELPERS: sokkies_migratie_keuzes( $form_id, $css, $keuzes ) zet keuzes
+  ACHTERAAN in een checkbox-, radio- of selectveld als ze er nog niet staan
+  (vergelijkt gedecodeerd, dus &amp; telt als &; input-id = laatste + 1 en een
+  nummer op 0 overslaan, zelfde regel als de GF-editor; zet
+  validationPlacement terug als update_form hem verandert).
+  sokkies_migratie_soktype_keuzes( slug => keuze ) koppelt alleen waar nog
+  niets gekoppeld is, zodat een bewuste keuze van de redacteur blijft staan.
+  REGELS VOOR EEN NIEUWE STAP: nooit een stap wijzigen of hernummeren die al
+  ergens gedraaid heeft (die site slaat hem over), altijd herhaalbaar maken
+  (eerst kijken, dan pas schrijven), lokaal een pagina laden en het log
+  lezen, dan pas committen.
+  STAP 1 T/M 3 zijn de wijzigingen van 8 december (keuzes op offerte en
+  sample, en de twaalf soktype-koppelingen). GETEST op de lokale kopie van
+  live (9 dec 05:40): alle drie deden niets, formulier 31/32/33 bleven
+  byte-identiek (md5 van display_meta voor en na), de koppelingen ook, en
+  geen enkele entry geraakt. Live doet dus ook niets; dev wordt bijgewerkt.
+  Daarnaast 19 gevallen in het geheugen (zelfde id's 1.13/1.14 terug, x.9 ->
+  x.11, &amp;, radio, fouten, wachttijd, exceptie, slot) en het echte opslaan
+  op een tijdelijk testformulier dat daarna is verwijderd.
+  TESTVALKUIL: do_action('admin_notices') in een CLI-script geeft een fatal
+  van WP Schema Pro (get_current_screen() bestaat daar niet). Roep in een test
+  alleen de eigen callback aan.
+  LATER OP TE RUIMEN: de terugval op naam in sokkies_offerte_soortkaarten()
+  bestond alleen omdat code eerder live kwam dan de database. Met deze
+  stappen komen ze samen; de terugval kan weg zodra dat een keer goed is
+  gegaan.
+  NOG OPEN UIT DEZELFDE MELDING (niet gebouwd): in tien bestaande aanvragen
+  sinds 1 november schrijft de klant over een bijlage terwijl er geen bestand
+  in zit. Twee oorzaken gevonden: (a) wie op stap 2 of 3 ververst, krijgt de
+  ingevulde velden terug maar NIET het bestand, en niets zegt dat (lokaal
+  nagespeeld); (b) een geweigerd bestand (SVG, WebP, Word, groter dan 20 MB)
+  krijgt alleen een rode regel van 13px en je kunt gewoon door. Volgende
+  tijdens het uploaden blokkeert Gravity Forms zelf al (alert), en de
+  formulierpagina's staan niet in de cache (no-cache op alle acht).
