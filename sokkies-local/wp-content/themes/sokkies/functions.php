@@ -751,6 +751,10 @@ require_once get_template_directory() . '/inc/sample-formulier.php';
    de beheerdersmail, de bevestigingsmail en de meldingen in het formulier. */
 require_once get_template_directory() . '/inc/formulier-talen.php';
 
+// Welke bestanden de uploadvelden van de formulieren accepteren (AI, EPS,
+// SVG, Word) en hoe een SVG veilig wordt afgeleverd.
+require_once get_template_directory() . '/inc/upload-bestandstypes.php';
+
 // Oude adressen van de vorige site doorsturen (zie het bestand voor de
 // aanleiding: 28 ervan kwamen uit op een afbeelding in plaats van een pagina).
 require_once get_template_directory() . '/inc/oude-urls.php';

@@ -82,6 +82,38 @@ function sokkies_migraties() {
 				) );
 			},
 		),
+		/* Stap 4 en 5: SVG, WebP en Word toestaan in de uploadvelden
+		   (2026-12-09, vraag Rick). De inhoudscontrole en de veilige
+		   aflevering van SVG staan in inc/upload-bestandstypes.php. */
+		4 => array(
+			'wat'  => 'Uploadveld offerte en sample: svg, webp, doc en docx toestaan',
+			'doen' => function () {
+				$offerte = sokkies_migratie_extensies( sokkies_offerte_form_id(), 'of-upload', array( 'svg', 'webp', 'doc', 'docx' ) );
+				if ( is_wp_error( $offerte ) ) {
+					return $offerte;
+				}
+				$sample = sokkies_migratie_extensies( sokkies_sample_form_id(), 'of-upload', array( 'svg', 'webp', 'doc', 'docx' ) );
+				if ( is_wp_error( $sample ) ) {
+					return $sample;
+				}
+				return $offerte . ' ' . $sample;
+			},
+		),
+		5 => array(
+			'wat'  => 'Uploadmap Gravity Forms: .htaccess opnieuw schrijven, met de SVG-regels erbij',
+			'doen' => function () {
+				if ( ! class_exists( 'GFCommon' ) || ! class_exists( 'GFFormsModel' ) ) {
+					return new WP_Error( 'sokkies_migratie', 'Gravity Forms is niet actief.' );
+				}
+				$bestand = GFFormsModel::get_upload_root() . '.htaccess';
+				GFCommon::add_htaccess_file();
+				$inhoud = is_readable( $bestand ) ? (string) file_get_contents( $bestand ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				if ( false === strpos( $inhoud, 'svgz?' ) ) {
+					return new WP_Error( 'sokkies_migratie', 'De SVG-regels staan niet in ' . $bestand . ' (map niet schrijfbaar?).' );
+				}
+				return 'SVG-regels staan in ' . $bestand . '.';
+			},
+		),
 	);
 }
 
@@ -197,23 +229,11 @@ add_action( 'admin_notices', function () {
  * @return string|WP_Error
  */
 function sokkies_migratie_keuzes( $form_id, $css, array $keuzes ) {
-	if ( ! class_exists( 'GFAPI' ) ) {
-		return new WP_Error( 'sokkies_migratie', 'Gravity Forms is niet actief.' );
+	$gevonden = sokkies_migratie_veld( $form_id, $css );
+	if ( is_wp_error( $gevonden ) ) {
+		return $gevonden;
 	}
-	$form = $form_id ? GFAPI::get_form( (int) $form_id ) : false;
-	if ( ! $form ) {
-		return new WP_Error( 'sokkies_migratie', 'Het formulier is niet gevonden.' );
-	}
-	$veld = null;
-	foreach ( $form['fields'] as $v ) {
-		if ( sokkies_offerte_is_veld( $v, $css ) ) {
-			$veld = $v;
-			break;
-		}
-	}
-	if ( ! $veld ) {
-		return new WP_Error( 'sokkies_migratie', sprintf( 'Geen veld met de class "%s" in "%s".', $css, $form['title'] ) );
-	}
+	list( $form, $veld ) = $gevonden;
 
 	$toegevoegd = sokkies_migratie_keuzes_in_veld( $veld, $keuzes );
 	if ( is_wp_error( $toegevoegd ) ) {
@@ -223,8 +243,115 @@ function sokkies_migratie_keuzes( $form_id, $css, array $keuzes ) {
 		return sprintf( '%s: alle keuzes stonden er al, niets gewijzigd.', $form['title'] );
 	}
 
-	/* GFAPI::update_form() zette eerder de foutmeldingplaatsing van het
-	   offerteformulier terug (zie CLAUDE.md), dus die controleren we na. */
+	$opgeslagen = sokkies_migratie_formulier_opslaan( $form );
+	if ( is_wp_error( $opgeslagen ) ) {
+		return $opgeslagen;
+	}
+	return sprintf( '%s: toegevoegd %s.', $form['title'], implode( ', ', $toegevoegd ) );
+}
+
+/**
+ * Voegt bestandsextensies toe aan de instelling "Toegestane bestandstypes"
+ * van een uploadveld. Haalt er nooit een weg: wat er staat, blijft staan.
+ *
+ * @param int      $form_id Formulier-ID (0 = niet gevonden).
+ * @param string   $css     cssClass waaraan het veld herkend wordt.
+ * @param string[] $erbij   Extensies zonder punt.
+ * @return string|WP_Error
+ */
+function sokkies_migratie_extensies( $form_id, $css, array $erbij ) {
+	$gevonden = sokkies_migratie_veld( $form_id, $css );
+	if ( is_wp_error( $gevonden ) ) {
+		return $gevonden;
+	}
+	list( $form, $veld ) = $gevonden;
+	if ( 'fileupload' !== $veld->type ) {
+		return new WP_Error( 'sokkies_migratie', sprintf( 'Het veld "%s" in "%s" is geen uploadveld.', $css, $form['title'] ) );
+	}
+
+	$toegevoegd = sokkies_migratie_extensies_in_veld( $veld, $erbij );
+	if ( ! $toegevoegd ) {
+		return sprintf( '%s: alle bestandstypes stonden er al, niets gewijzigd.', $form['title'] );
+	}
+
+	$opgeslagen = sokkies_migratie_formulier_opslaan( $form );
+	if ( is_wp_error( $opgeslagen ) ) {
+		return $opgeslagen;
+	}
+	return sprintf( '%s: toegevoegd %s.', $form['title'], implode( ', ', $toegevoegd ) );
+}
+
+/**
+ * Het eigenlijke toevoegen van extensies, los van het opslaan.
+ *
+ * Achteraan, in de schrijfwijze van GF (kleine letters, komma zonder
+ * spatie). Een LEGE instelling blijft leeg: dan staat GF elk type toe dat
+ * WordPress kent, en een lijst zou dat juist inperken.
+ *
+ * @param GF_Field $veld  Wordt aangepast.
+ * @param string[] $erbij Extensies zonder punt.
+ * @return string[] De toegevoegde extensies.
+ */
+function sokkies_migratie_extensies_in_veld( $veld, array $erbij ) {
+	$bestaand = array_values( array_filter( array_map(
+		function ( $e ) {
+			return strtolower( trim( ltrim( trim( $e ), '.' ) ) );
+		},
+		explode( ',', (string) $veld->allowedExtensions )
+	) ) );
+	if ( ! $bestaand ) {
+		return array();
+	}
+
+	$toegevoegd = array();
+	foreach ( $erbij as $ext ) {
+		$ext = strtolower( ltrim( trim( $ext ), '.' ) );
+		if ( '' === $ext || in_array( $ext, $bestaand, true ) ) {
+			continue;
+		}
+		$bestaand[]   = $ext;
+		$toegevoegd[] = $ext;
+	}
+	if ( $toegevoegd ) {
+		$veld->allowedExtensions = implode( ',', $bestaand );
+	}
+	return $toegevoegd;
+}
+
+/**
+ * Zoekt een formulier en daarin het veld met een bepaalde cssClass.
+ *
+ * @param int    $form_id Formulier-ID (0 = niet gevonden).
+ * @param string $css     cssClass waaraan het veld herkend wordt.
+ * @return array{0: array, 1: GF_Field}|WP_Error Het formulier en het veld
+ *         (een object, dus aanpassingen eraan zitten ook in het formulier).
+ */
+function sokkies_migratie_veld( $form_id, $css ) {
+	if ( ! class_exists( 'GFAPI' ) ) {
+		return new WP_Error( 'sokkies_migratie', 'Gravity Forms is niet actief.' );
+	}
+	$form = $form_id ? GFAPI::get_form( (int) $form_id ) : false;
+	if ( ! $form ) {
+		return new WP_Error( 'sokkies_migratie', 'Het formulier is niet gevonden.' );
+	}
+	foreach ( $form['fields'] as $v ) {
+		if ( sokkies_offerte_is_veld( $v, $css ) ) {
+			return array( $form, $v );
+		}
+	}
+	return new WP_Error( 'sokkies_migratie', sprintf( 'Geen veld met de class "%s" in "%s".', $css, $form['title'] ) );
+}
+
+/**
+ * Slaat een formulier op.
+ *
+ * GFAPI::update_form() zette eerder de foutmeldingplaatsing van het
+ * offerteformulier terug (zie CLAUDE.md), dus die controleren we na.
+ *
+ * @param array $form Het aangepaste formulier.
+ * @return true|WP_Error
+ */
+function sokkies_migratie_formulier_opslaan( array $form ) {
 	$plaatsing = $form['validationPlacement'] ?? null;
 	$resultaat = GFAPI::update_form( $form );
 	if ( is_wp_error( $resultaat ) ) {
@@ -235,7 +362,7 @@ function sokkies_migratie_keuzes( $form_id, $css, array $keuzes ) {
 		$na['validationPlacement'] = $plaatsing;
 		GFAPI::update_form( $na );
 	}
-	return sprintf( '%s: toegevoegd %s.', $form['title'], implode( ', ', $toegevoegd ) );
+	return true;
 }
 
 /**

@@ -8096,3 +8096,56 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   toestaan kan wel, maar dat is een veldinstelling (database) en dus een
   migratiestap; nog niet gevraagd. Het CONTACTFORMULIER heeft geen
   terugzetlogica (geen offerte.js) en valt hier buiten.
+
+  SVG, WEBP EN WORD IN DE UPLOADVELDEN + AI/EPS WERKTEN NOOIT (2026-12-09,
+  vraag Rick). Dit vervangt het "NIET GEDAAN, BEWUST: SVG toestaan" hierboven.
+  TWEE POORTEN: Gravity Forms laat een bestand alleen door als (1) de
+  extensie in de veldinstelling staat EN (2) wp_check_filetype_and_ext het
+  type kent en de inhoud bij de extensie past (GFCommon::check_type_and_ext,
+  bij het uploaden EN nog eens bij het opslaan in move_temp_file).
+  BESTAANDE FOUT GEVONDEN: poort 2 kende AI, EPS en SVG niet voor een
+  bezoeker. Het offerteformulier noemde "AI, EPS" als toegestaan, maar elk
+  AI- en EPS-bestand werd geweigerd. Op live nagemeten met een AI-bestand:
+  foutcode 104, niets opgeslagen (een geweigerde upload laat geen bestand
+  achter, dus dat testen op live is veilig). Een echte .doc valt ook vaak af:
+  fileinfo maakt er application/x-ole-storage van, niet application/msword.
+  WebP en docx kende WordPress al.
+  POORT 1 (database) = migratiestap 4: svg, webp, doc, docx achteraan in
+  "allowedExtensions" van het of-upload-veld op offerte en sample (sample had
+  svg al). Nieuwe helpers sokkies_migratie_extensies() + _in_veld(); het
+  zoeken van het veld en het opslaan (incl. validationPlacement terugzetten)
+  zijn losgetrokken naar sokkies_migratie_veld() en
+  sokkies_migratie_formulier_opslaan(), ook gebruikt door de keuzestappen.
+  POORT 2 (code) = inc/upload-bestandstypes.php. Geldt alleen als
+  sokkies_upload_extra_types_actief(): wie geen upload_files heeft (bezoeker
+  of achtergrondtaak) of een GF-verzoek (upload-slug, gform_submit,
+  gform_submit_form, gf-download). BEWUST NIET alleen op het verzoek: GF
+  controleert het bestand nog een keer bij het opslaan, en viel dat ooit
+  buiten een verzoek, dan verdween het bestand stil uit de inzending. De
+  mediabibliotheek verandert niet. Per extensie staat welke fileinfo-
+  uitkomsten passen (ai = application/pdf of postscript, enz.).
+  SVG IN DRIE LAGEN: (a) een SVG met <script, een on...=-attribuut of
+  javascript: wordt geweigerd. LET OP, eerste versie liet hem door: zodra
+  svg via upload_mimes bekend is keurt WordPress hem zelf goed en liep mijn
+  filter er niet meer langs; de scriptcontrole staat nu VOOR de vroege
+  return. foreignObject wordt bewust NIET geweigerd, Illustrator zet daar
+  zijn bewerkingsgegevens in. (b) gf-download van een svg: dl=1 (dus
+  attachment) plus Content-Security-Policy sandbox en nosniff, gezet op
+  init prioriteit 1 omdat GF de download op init 10 afhandelt. (c) dezelfde
+  headers in uploads/gravity_forms/.htaccess via de filter
+  gform_upload_root_htaccess_rules; GF schrijft dat bestand alleen bij
+  installatie/update, daarom doet migratiestap 5 het een keer
+  (GFCommon::add_htaccess_file) en controleert hij of de regels erin staan.
+  GETEST lokaal: direct naar het upload-eindpunt (met gform_unique_id, anders
+  400): ai/eps/svg/webp/docx/doc OK; script-svg, html-als-svg en html-als-doc
+  geweigerd; een svg met onload= werd al door de lokale firewall (403)
+  tegengehouden. move_temp_file als anonieme gebruiker buiten een GF-verzoek:
+  alles door, script-svg geweigerd. Headers: svg direct en via gf-download
+  beide attachment + sandbox, pdf ongewijzigd inline. De regel onder het
+  sleepvlak komt uit allowedExtensions en liep vanzelf mee ("PDF, PNG, JPG,
+  AI, EPS, SVG, WEBP, DOC, DOCX · max. 20 MB per bestand"; 1 regel op 1024,
+  2 regels binnen het vlak op 390). Testbestanden in tmp weer verwijderd.
+  NIET GEDAAN: de foutzin van GF bij een geweigerd bestand blijft Engels. Het
+  upload-eindpunt (/?gf_page=...) draagt geen taal, dus sokkies_form_taal()
+  geeft daar altijd nl; vertalen zou Engelse bezoekers een Nederlandse zin
+  geven. Het kader en de kop eromheen zijn wel vertaald.
