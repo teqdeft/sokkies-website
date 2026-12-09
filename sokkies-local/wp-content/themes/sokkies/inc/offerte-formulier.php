@@ -2832,6 +2832,10 @@ add_action( 'wp_enqueue_scripts', function () {
 			'meldingen'   => array(
 				'nietGevonden' => sokkies_form_zin( 'We konden dit adres niet vinden.' ),
 				'onbereikbaar' => sokkies_form_zin( 'De adresservice is even niet bereikbaar. Vul de gegevens zelf in.' ),
+				/* Een geweigerd bestand (offerte.js, deel 6). */
+				'afgewezenEen'  => sokkies_form_zin( 'Dit bestand is niet toegevoegd:' ),
+				'afgewezenMeer' => sokkies_form_zin( 'Deze bestanden zijn niet toegevoegd:' ),
+				'zonderBestand' => sokkies_form_zin( 'Je bestand is niet toegevoegd. Kies een ander bestand, of klik nog een keer om zonder bestand verder te gaan.' ),
 			),
 		)
 	);

@@ -529,6 +529,10 @@ function sokkies_form_meldingen( $taal ) {
 			'Gekozen op de productpagina' => 'Chosen on the product page',
 			'Wijzig soort' => 'Change type',
 			'Wijzig' => 'Change',
+			// Een geweigerd bestand bij het uploaden (2026-12-09).
+			'Dit bestand is niet toegevoegd:' => 'This file was not added:',
+			'Deze bestanden zijn niet toegevoegd:' => 'These files were not added:',
+			'Je bestand is niet toegevoegd. Kies een ander bestand, of klik nog een keer om zonder bestand verder te gaan.' => 'Your file was not added. Choose another file, or click again to continue without a file.',
 		),
 		'de' => array(
 			'There was a problem with your submission.' => 'Bei Ihrer Einsendung ist ein Problem aufgetreten.',
@@ -563,6 +567,10 @@ function sokkies_form_meldingen( $taal ) {
 			'Gekozen op de productpagina' => 'Auf der Produktseite gewählt',
 			'Wijzig soort' => 'Sorte ändern',
 			'Wijzig' => 'Ändern',
+			// Een geweigerd bestand bij het uploaden (2026-12-09).
+			'Dit bestand is niet toegevoegd:' => 'Diese Datei wurde nicht hinzugefügt:',
+			'Deze bestanden zijn niet toegevoegd:' => 'Diese Dateien wurden nicht hinzugefügt:',
+			'Je bestand is niet toegevoegd. Kies een ander bestand, of klik nog een keer om zonder bestand verder te gaan.' => 'Ihre Datei wurde nicht hinzugefügt. Wählen Sie eine andere Datei, oder klicken Sie erneut, um ohne Datei fortzufahren.',
 		),
 		'fr' => array(
 			'There was a problem with your submission.' => 'Un problème est survenu lors de votre envoi.',
@@ -597,6 +605,10 @@ function sokkies_form_meldingen( $taal ) {
 			'Gekozen op de productpagina' => 'Choisi sur la page produit',
 			'Wijzig soort' => 'Changer de type',
 			'Wijzig' => 'Modifier',
+			// Een geweigerd bestand bij het uploaden (2026-12-09).
+			'Dit bestand is niet toegevoegd:' => 'Ce fichier n’a pas été ajouté :',
+			'Deze bestanden zijn niet toegevoegd:' => 'Ces fichiers n’ont pas été ajoutés :',
+			'Je bestand is niet toegevoegd. Kies een ander bestand, of klik nog een keer om zonder bestand verder te gaan.' => 'Votre fichier n’a pas été ajouté. Choisissez un autre fichier, ou cliquez à nouveau pour continuer sans fichier.',
 		),
 	);
 

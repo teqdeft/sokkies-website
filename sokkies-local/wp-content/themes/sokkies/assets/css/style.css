@@ -10795,6 +10795,48 @@ main.contact{
     border:0;
     padding:0;
   }
+  /* EEN GEWEIGERD BESTAND (2026-12-09, offerte.js deel 6). GF meldde een
+     verkeerd type of een te groot bestand met één regel van 13px, en de
+     bezoeker ging door zonder het te zien. Nu wordt GF's eigen lijst met
+     meldingen een kader, in hetzelfde register als .gform_validation_errors
+     hieronder. De kop en de stopzin komen uit data-attributen die het script
+     in de taal van de pagina zet, zodat er geen element van Gravity Forms
+     verplaatst hoeft te worden. Leeg = weg: GF's eigen class
+     validation_message--hidden-on-empty verbergt de lege lijst, en het
+     script haalt de kaderclass dan ook weg. */
+  .quote-card ul.of-afgewezen{
+    margin:12px 0 0;
+    padding:14px 18px;
+    border:1px solid var(--coral);
+    border-radius:12px;
+    background:var(--white);
+    list-style:none;
+  }
+  .quote-card ul.of-afgewezen::before{
+    content:attr(data-kop);
+    display:block;
+    font-size:var(--body-font-size);
+    font-weight:600;
+    color:var(--coral);
+  }
+  .quote-card ul.of-afgewezen .gfield_validation_message{
+    font-size:var(--body-font-size);
+    color:var(--text);
+    margin:4px 0 0;
+    overflow-wrap:anywhere;
+  }
+  /* Na een klik op Volgende of Verzenden zonder bestand: één keer
+     tegenhouden en zeggen wat nu. */
+  .quote-card ul.of-afgewezen.of-afgewezen-stop::after{
+    content:attr(data-stop);
+    display:block;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid rgb(250 75 70 / 30%);
+    font-size:var(--body-font-size);
+    font-weight:600;
+    color:var(--text);
+  }
   /* Het ontwerp uit de configurator kwam niet mee; offerte-bijlage.js zet
      deze regel boven het sleepvlak. Zelfde register als .of-adres-info
      hieronder: gewone tekstkleur, want het is geen fout van de bezoeker -

@@ -699,9 +699,10 @@
    * validatie draait. Daarom wordt na het terugzetten net zo vaak op
    * "Volgende" geklikt tot de bewaarde stap bereikt is.
    *
-   * WAT NIET TERUGKOMT: gekozen bestanden. Een browser staat het om
-   * veiligheidsredenen niet toe een file-veld te vullen; dat kan alleen de
-   * bezoeker zelf. */
+   * BESTANDEN: een browser laat een file-veld niet terugvullen, maar dat
+   * hoeft ook niet. Gravity Forms uploadt een bestand meteen en onthoudt het
+   * daarna als regel in een verborgen veld; die regel komt via deel 5
+   * hieronder terug. */
   /* De sleutel is PER FORMULIER. Dit script bedient zowel het offerte- als
      het sampleformulier, en die hebben andere veld-ID's: input_2 is op het
      ene "Aantal paar" en op het andere iets heel anders. Met één gedeelde
@@ -757,7 +758,16 @@
     if (herstellen) { return; }
     var f = formulier();
     if (!f) { return; }
-    var data = { stap: huidigeStap(), velden: {} };
+    /* De geuploade bestanden (deel 5). Vóór herstel() staat het verborgen
+       veld nog leeg; dan de bewaarde bestanden laten staan, anders wist een
+       vroege bewaarronde precies wat we zo dadelijk terug willen zetten. */
+    var vorige = bestandenKlaar ? null : gelezen();
+    var data = {
+      stap: huidigeStap(),
+      velden: {},
+      tijd: Date.now(),
+      bestanden: bestandenKlaar ? leesBestanden() : ((vorige && vorige.bestanden) || null)
+    };
     Array.prototype.forEach.call(f.querySelectorAll('input, select, textarea'), function (el) {
       if (!eigenVeld(el)) { return; }
       if (el.type === 'checkbox' || el.type === 'radio') {
@@ -855,6 +865,8 @@
 
   function herstel() {
     var data = gelezen();
+    if (data) { zetBestandenTerug(data); }
+    bestandenKlaar = true;
     if (!data) { return; }
     zetVeldenTerug(data);
     /* Binnengekomen via een link met een soort (productpagina, menu,
@@ -880,6 +892,224 @@
       // tweede inzending afbreekt ("already in progress").
     }
   }
+
+  /* ---------- 5. geuploade bestanden overleven een verversing ----------
+   * Melding klant (2026-12-09): "klanten zeggen dat ze een bestand hebben
+   * aangeleverd, maar in WordPress staat niets". Een van de oorzaken: wie
+   * op stap 2 of 3 ververst (of wiens telefoon het tabblad op de
+   * achtergrond herlaadt), kreeg de ingevulde velden terug maar NIET het
+   * bestand, en niets zei dat.
+   *
+   * Gravity Forms uploadt een bestand meteen naar de server en houdt het
+   * daarna alleen nog bij als regel in het verborgen veld
+   * gform_uploaded_files_{formulier}: tijdelijke naam, echte naam en een
+   * hash. Die regel bewaren we mee en zetten we na een verversing terug.
+   * Bij het doorlopen naar de bewaarde stap gaat hij dan mee naar de
+   * server, precies zoals bij een gewone stapwissel.
+   *
+   * VEILIG: de hash is een HMAC die de server zelf controleert
+   * (GF_Field_FileUpload::get_tmp_file_hash). Een aangepaste regel wordt
+   * geweigerd, dus deze opslag geeft de bezoeker niets wat hij niet al in
+   * handen had. Gravity Forms ruimt tijdelijke uploads niet zelf op; uit
+   * voorzorg nemen we ze toch alleen terug na minder dan een dag.
+   *
+   * Op stap 1 bouwen we de regel in de bestandenlijst zelf op (naam, 100%
+   * en de prullenbak), met dezelfde markup als de server rendert. In de
+   * volgorde van het verborgen veld: de prullenbak van GF verwijdert op
+   * POSITIE (gformDeleteUploadedFile), en GF zet het nieuwste bestand
+   * vooraan in zowel de lijst als het veld. */
+  var BESTANDEN_GELDIG = 24 * 60 * 60 * 1000;
+  var bestandenKlaar = false;
+  var laatsteBestanden = null;
+
+  function formulierNummer() {
+    var f = formulier();
+    return f && f.id ? f.id.replace(/[^0-9]/g, '') : '';
+  }
+
+  function bestandenVeld() {
+    var nr = formulierNummer();
+    return nr ? document.getElementById('gform_uploaded_files_' + nr) : null;
+  }
+
+  function leesBestanden() {
+    var veld = bestandenVeld();
+    if (!veld || !veld.value) { return null; }
+    try {
+      var o = JSON.parse(veld.value);
+      return o && typeof o === 'object' ? o : null;
+    } catch (e) { return null; }
+  }
+
+  /* Aantal bestanden, in alles of alleen in één veld (input_3). */
+  function aantalIn(o, sleutel) {
+    if (!o || typeof o !== 'object') { return 0; }
+    var n = 0;
+    Object.keys(o).forEach(function (k) {
+      if (sleutel && k !== sleutel) { return; }
+      if (Array.isArray(o[k])) { n += o[k].length; }
+    });
+    return n;
+  }
+
+  function bestandRegel(nr, veldId, bestand, i) {
+    var regel = document.createElement('div');
+    regel.className = 'ginput_preview';
+    regel.id = 'of-hersteld-' + nr + '-' + veldId + '-' + i;
+
+    var naam = document.createElement('span');
+    naam.className = 'gfield_fileupload_filename';
+    naam.textContent = bestand.uploaded_filename || '';
+
+    var voortgang = document.createElement('span');
+    voortgang.className = 'gfield_fileupload_progress gfield_fileupload_progress_complete';
+    voortgang.innerHTML = '<span class="gfield_fileupload_progressbar"><span class="gfield_fileupload_progressbar_progress" style="width:100%"></span></span><span class="gfield_fileupload_percent">100%</span>';
+
+    // type="button": GF's eigen knop heeft geen type en zou in een
+    // formulier als verzendknop gelden.
+    var knop = document.createElement('button');
+    knop.type = 'button';
+    knop.className = 'gform_delete_file gform-theme-button gform-theme-button--simple';
+    knop.innerHTML = '<span class="dashicons dashicons-trash" aria-hidden="true"></span>';
+    var sr = document.createElement('span');
+    sr.className = 'screen-reader-text';
+    var s = (window.gform_gravityforms && window.gform_gravityforms.strings) || {};
+    sr.textContent = (s.delete_file || 'Delete this file') + ': ' + (bestand.uploaded_filename || '');
+    knop.appendChild(sr);
+    knop.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (typeof window.gformDeleteUploadedFile === 'function') {
+        window.gformDeleteUploadedFile(parseInt(nr, 10), parseInt(veldId, 10), knop);
+      }
+    });
+
+    regel.appendChild(naam);
+    regel.appendChild(voortgang);
+    regel.appendChild(knop);
+    return regel;
+  }
+
+  function toonBestanden(o) {
+    var nr = formulierNummer();
+    if (!nr || !o) { return; }
+    Object.keys(o).forEach(function (sleutel) {
+      var lijst = o[sleutel];
+      var veldId = sleutel.replace(/^input_/, '');
+      if (!Array.isArray(lijst) || !lijst.length || !/^\d+$/.test(veldId)) { return; }
+      var vak = document.getElementById('gform_preview_' + nr + '_' + veldId);
+      if (!vak || vak.children.length) { return; }
+      lijst.forEach(function (b, i) { vak.appendChild(bestandRegel(nr, veldId, b, i)); });
+
+      // Maximum bereikt: net als GF de kiesknop uitschakelen.
+      var houder = window.jQuery ? jQuery('#gform_multifile_upload_' + nr + '_' + veldId) : null;
+      var inst = houder && houder.length ? houder.data('settings') : null;
+      var max = inst && inst.gf_vars ? parseInt(inst.gf_vars.max_files, 10) : 0;
+      if (max > 0 && lijst.length >= max && window.gfMultiFileUploader && gfMultiFileUploader.toggleDisabled) {
+        gfMultiFileUploader.toggleDisabled(inst, true);
+      }
+    });
+  }
+
+  function zetBestandenTerug(data) {
+    var veld = bestandenVeld();
+    if (!veld || !data || !aantalIn(data.bestanden)) { return; }
+    if (data.tijd && Date.now() - data.tijd > BESTANDEN_GELDIG) { return; }
+    // Stuurde de server zelf al bestanden mee, dan zijn die actueler.
+    if (aantalIn(leesBestanden())) { return; }
+    veld.value = JSON.stringify(data.bestanden);
+    toonBestanden(data.bestanden);
+  }
+
+  /* Gravity Forms werkt het verborgen veld bij zonder event (upload klaar,
+     bestand weggehaald). Eén vergelijking per seconde van een kort stukje
+     tekst, en alleen bewaren als er echt iets veranderde. */
+  function bewaakBestanden() {
+    setInterval(function () {
+      if (!bestandenKlaar || herstellen) { return; }
+      var veld = bestandenVeld();
+      var nu = veld ? veld.value : null;
+      if (nu === laatsteBestanden) { return; }
+      laatsteBestanden = nu;
+      bewaar();
+    }, 1000);
+  }
+
+  /* ---------- 6. een geweigerd bestand valt op ----------
+   * Gravity Forms weigert een bestand met het verkeerde type of boven de
+   * maximale grootte al in de browser, maar meldde dat met één regel van
+   * 13px onder het uploadvak. De bezoeker kon gewoon verder, en zijn
+   * aanvraag kwam binnen zonder bestand terwijl hij in de tekst schreef dat
+   * het "in de bijlage" zat (tien keer sinds 1 november).
+   *
+   * Nu wordt de lijst met meldingen een kader met een kop erboven, en wie
+   * daarna op Volgende of Verzenden klikt terwijl er geen bestand in dat
+   * veld staat, wordt één keer tegengehouden. Een tweede klik gaat wel door:
+   * het veld is optioneel.
+   *
+   * GF's eigen regels blijven staan (die noemen per bestand de reden). De
+   * kop en de stopzin staan in data-attributen en komen met ::before en
+   * ::after in beeld, zodat we geen element van Gravity Forms verplaatsen
+   * of vervangen. Schermlezers krijgen de stopzin via wp.a11y.speak, net als
+   * GF's eigen meldingen. */
+  function werkAfwijzingBij(lijst) {
+    var n = lijst.querySelectorAll('li').length;
+    if (!n) {
+      lijst.classList.remove('of-afgewezen', 'of-afgewezen-stop');
+      return;
+    }
+    lijst.classList.add('of-afgewezen');
+    lijst.setAttribute('data-kop', n > 1
+      ? tekst('afgewezenMeer', 'Deze bestanden zijn niet toegevoegd:')
+      : tekst('afgewezenEen', 'Dit bestand is niet toegevoegd:'));
+    lijst.setAttribute('data-stop', tekst('zonderBestand',
+      'Je bestand is niet toegevoegd. Kies een ander bestand, of klik nog een keer om zonder bestand verder te gaan.'));
+  }
+
+  function bewaakAfwijzingen() {
+    if (!window.MutationObserver || !document.body) { return; }
+    new MutationObserver(function (wijzigingen) {
+      wijzigingen.forEach(function (m) {
+        var t = m.target;
+        if (!t || !t.id || t.id.indexOf('gform_multifile_messages_') !== 0) { return; }
+        // Een NIEUWE afwijzing: dan mag er weer één keer tegengehouden worden.
+        if (m.addedNodes.length) {
+          t.removeAttribute('data-doorgaan');
+          t.classList.remove('of-afgewezen-stop');
+        }
+        werkAfwijzingBij(t);
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* In de vangfase, dus vóór de eigen klikafhandeling van Gravity Forms op
+     de knop: stopPropagation hier betekent dat GF de klik niet krijgt. Terug
+     (gform_previous_button) blijft altijd werken. */
+  document.addEventListener('click', function (e) {
+    if (herstellen) { return; }
+    var knop = e.target && e.target.closest ? e.target.closest('.gform_next_button, .gform_button') : null;
+    if (!knop) { return; }
+    var form = knop.closest('form[id^="gform_"]');
+    if (!form) { return; }
+    var pagina = knop.closest('.gform_page') || form;
+    var bestanden = leesBestanden();
+    var lijsten = pagina.querySelectorAll('ul[id^="gform_multifile_messages_"]');
+    for (var i = 0; i < lijsten.length; i++) {
+      var l = lijsten[i];
+      if (!l.classList.contains('of-afgewezen') || l.getAttribute('data-doorgaan')) { continue; }
+      if (!l.offsetParent) { continue; } // veld verborgen, bv. het dichte proefblok
+      var veldId = l.id.split('_').pop();
+      if (aantalIn(bestanden, 'input_' + veldId)) { continue; } // er staat wel een bestand in
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      l.setAttribute('data-doorgaan', '1');
+      l.classList.add('of-afgewezen-stop');
+      (l.closest('.gfield') || l).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.wp && wp.a11y && typeof wp.a11y.speak === 'function') {
+        wp.a11y.speak(l.getAttribute('data-stop') || '', 'assertive');
+      }
+      return;
+    }
+  }, true);
 
   /* ---------- koppelen ---------- */
   document.addEventListener('change', function (e) {
@@ -1087,6 +1317,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     init();
     herstel();
+    bewaakBestanden();
+    bewaakAfwijzingen();
   });
 
   if (window.jQuery) {

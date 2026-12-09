@@ -8032,3 +8032,67 @@ KLEURKIEZER VAN DE CONFIGURATOR WAS ONGESTYLED (2026-11-18, melding Kulwant met
   krijgt alleen een rode regel van 13px en je kunt gewoon door. Volgende
   tijdens het uploaden blokkeert Gravity Forms zelf al (alert), en de
   formulierpagina's staan niet in de cache (no-cache op alle acht).
+
+  UPLOAD: BESTAND OVERLEEFT EEN VERVERSING + GEWEIGERD BESTAND VALT OP
+  (2026-12-09, vervolg op de notitie hierboven, "NOG OPEN" is hiermee af).
+  Allebei in assets/js/offerte.js, dus voor het offerte- EN het
+  sampleformulier.
+  (1) VERVERSEN. Deel 5 van offerte.js. Een file-veld kan de browser niet
+  terugvullen, maar dat is ook niet nodig: Gravity Forms uploadt meteen en
+  onthoudt een bestand daarna als regel in het verborgen veld
+  gform_uploaded_files_{formulier} (temp_filename, uploaded_filename, hash).
+  Die regel gaat nu mee in de opslag ('bestanden' + 'tijd' in
+  sokkies-formulier-{id}) en wordt na een verversing teruggezet VOORDAT het
+  script naar de bewaarde stap doorloopt, zodat hij met die stapwissel mee
+  naar de server gaat. Op stap 1 bouwt het script de regel in de lijst zelf
+  op (naam, 100%, prullenbak) met dezelfde markup als de server; ids
+  beginnen met of-hersteld-.
+  VEILIG: de hash is een HMAC met de auth-salt die de server controleert
+  (GF_Field_FileUpload::get_tmp_file_hash), een aangepaste regel wordt
+  geweigerd. GF ruimt tijdelijke uploads niet zelf op; uit voorzorg alleen
+  terugzetten bij minder dan 24 uur sinds de laatste activiteit. Stuurt de
+  server zelf al bestanden mee (na een validatiefout), dan wint de server.
+  VALKUILEN: (a) bewaar() mag het veld 'bestanden' niet overschrijven vóór
+  herstel() heeft gedraaid, anders wist een vroege bewaarronde precies wat
+  terug moet; daar is de vlag bestandenKlaar voor. (b) GF werkt het
+  verborgen veld bij zonder event, dus een lus van 1 seconde vergelijkt de
+  waarde en bewaart alleen bij een wijziging. (c) De prullenbak van GF
+  (gformDeleteUploadedFile) verwijdert op POSITIE; GF zet het nieuwste
+  bestand vooraan in lijst én veld, en wij bouwen in de volgorde van het
+  veld. (d) GF's eigen verwijderknop heeft geen type; de onze heeft
+  type="button", anders verzendt hij het formulier.
+  SAMENSPEL MET DE CONFIGURATOR: offerte-bijlage.js voegt het ontwerp alleen
+  toe als het verborgen veld leeg is. Na een verversing staat het ontwerp er
+  via deze terugzetronde al in, dus niet dubbel (nagemeten: één regel, en de
+  groene "toegevoegd"-melding blijft).
+  (2) GEWEIGERD BESTAND. Deel 6. GF's eigen meldingenlijst
+  (ul#gform_multifile_messages_{form}_{veld}) krijgt de class of-afgewezen
+  en wordt een kader (coral rand, radius 12, zelfde register als
+  .gform_validation_errors) met een kop via ::before uit data-kop. Wie
+  daarna op Volgende of de verzendknop klikt terwijl er geen bestand in DAT
+  veld staat, wordt één keer tegengehouden (vangfase-klik op document,
+  stopImmediatePropagation, dus GF krijgt de klik niet) met de stopzin via
+  ::after uit data-stop en wp.a11y.speak. Tweede klik gaat door: het veld is
+  optioneel. Een nieuwe afwijzing zet de rem weer aan (MutationObserver op
+  de lijst). Geen GF-element verplaatst of vervangen. Terug blijft altijd
+  werken, een verborgen veld (dicht proefblok) telt niet mee, en tijdens het
+  terugzetten na een verversing doet de rem niets.
+  TEKSTEN: drie zinnen via sokkies_form_zin() in nl/en/de/fr
+  (inc/formulier-talen.php), meegegeven in sokkiesOfferte.meldingen.
+  GETEST lokaal: upload + stap 2 + verversen -> terug op stap 2, bestand in
+  het veld, geen veldmelding (de server accepteerde de hash), en terug op
+  stap 1 staat het bestand in de lijst; verversen op stap 1 -> regel door
+  het script opgebouwd, prullenbak werkt (lijst en veld leeg, opslag bij, geen
+  verzending); SVG -> kader; Volgende zonder bestand -> tegengehouden, tweede
+  klik -> stap 2; fout bestand + goed bestand -> meteen door; configurator-
+  ontwerp + verversen -> precies één bestand; 390 op /en/quote/ -> kader
+  20..370 binnen 390, geen horizontale scroll, Engelse teksten;
+  sampleformulier -> eerste klik op verzenden tegengehouden, geen inzending.
+  Geen echte inzendingen (Zapier), entries ongewijzigd (max 2743), de vier
+  testbestanden uit uploads/gravity_forms/31-.../tmp weer verwijderd.
+  NIET GEDAAN, BEWUST: SVG toestaan. Een SVG kan script bevatten en de
+  uploads staan op hetzelfde domein; een beheerder die zo'n bestand opent
+  draait dat script dan in de sessie van sokkies.com. WebP of HEIC
+  toestaan kan wel, maar dat is een veldinstelling (database) en dus een
+  migratiestap; nog niet gevraagd. Het CONTACTFORMULIER heeft geen
+  terugzetlogica (geen offerte.js) en valt hier buiten.
